@@ -1222,7 +1222,7 @@ const saveRec=()=>{try{localStorage.setItem(SK,JSON.stringify(REC))}catch(e){}};
 REC.sec=Array.isArray(REC.sec)&&REC.sec.length==3?REC.sec:[0,0,0];
 let lapT=[],curSec=-1,secStart=0,secCur=[null,null,null],secCol=[],LINE=0,AUTO=matchMedia('(pointer:coarse)').matches?1:0,myP=1,myNR='';
 let ghostMesh=me.m;
-let ghostRec=[],lapStart=0,lastLapIdx=-1,ghostO=[],bestLap=REC.best||0,lastLap=0,pen=0,offT=0,penOn=false,shake=0,shiftCut=0,lastBeep=4,paused=false,camMode=0,camY=0,recT=0,toastT;
+let ghostRec=[],lapStart=0,lastLapIdx=-1,ghostO=[],bestLap=MODE=='tt'?(REC.best||0):0,lastLap=0,pen=0,offT=0,penOn=false,shake=0,shiftCut=0,lastBeep=4,paused=false,camMode=0,camY=0,recT=0,toastT;
 function toast(m,ms=1800){const e=$('toast');e.textContent=m;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,ms)}
 const START=cars.map(c=>({...c}));
 if(MODE=='tt')for(let k=1;k<cars.length;k++){START[k].hidden=true;cars[k].hidden=true}
@@ -1500,7 +1500,7 @@ function step(dt){
  for(const c of cars)c.y+=(groundH(c,c.o)-c.y)*Math.min(dt*12,1);
  // laps + ghost
  const li=Math.floor((me.s-20)/N);
- if(racing&&li>lastLapIdx){if(li>=1&&ghostRec.length){const lt=time-lapStart;lastLap=lt;lapT.push(lt);if(!window.__lapBest||lt<window.__lapBest.lt)window.__lapBest={d:ghostRec,o:ghostO,lt,time:lt+(MODE=='tt'?pen:0),n:li,tt:MODE=='tt'};try{if(window.PG)window.__pgSave=PG.save(lt+(MODE=='tt'?pen:0),NUR?'nur':'classic',CN[CFG.m]),PG.stat(CN[CFG.m],1,0,0)}catch(e){}try{if(CHS&&window.CHP)window.__chRes=CHP.submit(CHS,lt+pen,NUR?'nur':'classic',CN[CFG.m]),window.MAR&&MAR.champ(window.__chRes,CHS,lt+pen,ghostRec,me)}catch(e){}if(!bestLap||lt<bestLap){bestLap=lt;REC.best=lt;REC.ghost=ghostRec.map(v=>Math.round(v*100)/100);saveRec();if(li<LAPS)toast('Eng yaxshi aylana! '+fmt(lt))}else if(li<LAPS)toast('Aylana: '+fmt(lt))}lapStart=time;ghostRec=[];recT=0;lastLapIdx=li}
+ if(racing&&li>lastLapIdx){if(li>=1&&ghostRec.length){const lt=time-lapStart;lastLap=lt;lapT.push(lt);if(!window.__lapBest||lt<window.__lapBest.lt)window.__lapBest={d:ghostRec,o:ghostO,lt,time:lt+(MODE=='tt'?pen:0),n:li,tt:MODE=='tt'};try{if(window.PG){if(MODE=='tt')window.__pgSave=PG.save(lt+pen,NUR?'nur':'classic',CN[CFG.m]);PG.stat(CN[CFG.m],1,0,0)}}catch(e){}try{if(MODE=='tt'&&CHS&&window.CHP)window.__chRes=CHP.submit(CHS,lt+pen,NUR?'nur':'classic',CN[CFG.m]),window.MAR&&MAR.champ(window.__chRes,CHS,lt+pen,ghostRec,me)}catch(e){}if(!bestLap||lt<bestLap){bestLap=lt;if(MODE=='tt'){REC.best=lt;REC.ghost=ghostRec.map(v=>Math.round(v*100)/100);saveRec()}if(li<LAPS)toast('Eng yaxshi aylana! '+fmt(lt))}else if(li<LAPS)toast('Aylana: '+fmt(lt))}lapStart=time;ghostRec=[];recT=0;lastLapIdx=li}
  if(racing&&li>=0&&!auto){recT+=dt;while(recT>=.05){recT-=.05;if(!ghostRec.length)ghostO=cars.filter(c=>c!==me&&!c.hidden).map(c=>({c,d:[]}));const f=clamp(1-recT/dt,0,1),at_=c=>{const n=[c.x,c.z,c.h+c.drift,c.y],p=c.pv||n;return n.map((v,i)=>p[i]+(i==2?Math.atan2(Math.sin(v-p[i]),Math.cos(v-p[i])):v-p[i])*f)};ghostRec.push(...at_(me));for(const q of ghostO)q.d.push(...at_(q.c))}}
  for(const c of cars)c.pv=[c.x,c.z,c.h+c.drift,c.y];
  if(racing&&li>=0&&!auto){const p=(((me.s-20)%N)+N)%N,sc=Math.min(2,Math.floor(p/(N/3)));
