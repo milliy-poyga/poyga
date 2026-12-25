@@ -22,16 +22,17 @@ svg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}text{text-
 <div id="top"><input id="c" inputmode="numeric" maxlength="4" placeholder="Kod"> <button id="go">Ulash</button><div id="s">Telefonni yotqizib, «Ulash»ni bosing</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>const $=i=>document.getElementById(i),say=t=>$('s').textContent=t;$('c').value=location.hash.slice(1);
-let dc,pc,ch,sb,st=0,g=0,br=0,pn=0,sign=1,land=null,dir=1;
-let relay=false,lt=0,lk='',lm=[0,0,0,0],heard=0;
-const send=()=>{const m=[st,g,br,pn];if(dc&&dc.readyState=='open'){dc.send(JSON.stringify(m));return}
+let dc,pc,ch,sb,st=0,g=0,br=0,pn=0,dir=0,fx=null,fy=0,relay=false,lt=0,lk='',heard=0,tried=0,ok=false;
+const open_=()=>dc&&dc.readyState=='open';
+const send=()=>{const m=[st,g,br,pn];if(open_()){dc.send(JSON.stringify(m));return}
  if(!relay||!ch)return;const n=performance.now(),k=JSON.stringify([Math.round(st*40),g,br,pn]);
- if(n-lt<66||(k==lk&&n-lt<500))return;lt=n;lk=k;ch.send({type:'broadcast',event:'d',payload:m})};
-setInterval(()=>{if(heard&&performance.now()-heard>2000&&!(dc&&dc.readyState=='open')){heard=0;say('Aloqa uzildi, kutilmoqda…');$('top').hidden=false}},500);setInterval(send,33);
-function gy(e){if(e.beta==null)return;const b=e.beta*Math.PI/180,m=e.gamma*Math.PI/180,ax=-Math.sin(m)*Math.cos(b)*9.8,ay=Math.sin(b)*9.8,A=Math.abs(ax),B=Math.abs(ay);
- if(land===null){if(A<3||A-B<2)return;land=true;dir=ax>0?1:-1}
- const t=-ay*dir,u=ax*dir,d=Math.atan2(t,u>0?Math.max(u,3):u)*180/Math.PI;
- st=Math.max(-1,Math.min(1,Math.sign(d)*Math.max(0,Math.abs(d)-2)/43*sign));send()}
+ if(n-lt<66||(k==lk&&n-lt<500))return;lt=n;lk=k;ch.send({type:'broadcast',event:'d',payload:m})};setInterval(send,33);
+/* rul burchagi: telefon yotiq; tomon (dir) doim tekshiriladi, shuning uchun teskari qolib ketmaydi */
+function gy(e){if(e.beta==null||e.gamma==null)return;const b=e.beta*Math.PI/180,m=e.gamma*Math.PI/180,ax=-Math.sin(m)*Math.cos(b)*9.8,ay=Math.sin(b)*9.8;
+ if(fx===null){fx=ax;fy=ay}else{fx+=(ax-fx)*.35;fy+=(ay-fy)*.35}
+ if(!dir){if(Math.abs(fx)<3||Math.abs(fx)-Math.abs(fy)<2)return;dir=fx>0?1:-1}else if(fx*dir<-4)dir=-dir;
+ const d=Math.atan2(-fy*dir,Math.max(fx*dir,3))*180/Math.PI,x=Math.min(1,Math.max(0,Math.abs(d)-3)/62);
+ st=Math.sign(d)*Math.pow(x,1.35);send()}
 for(const [id,f] of [['gs',v=>g=v],['br',v=>br=v]]){const el=$(id);const lit=v=>{f(v);$(id+'G').classList.toggle('on',!!v);send()};el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);lit(1)};el.onpointerup=el.onpointercancel=()=>lit(0);el.oncontextmenu=e=>e.preventDefault()}
 const pb=$('pit');pb.onpointerdown=e=>{e.preventDefault();pn++;send();navigator.vibrate&&navigator.vibrate(40)};
 const leds=[...document.querySelectorAll('.led')];
@@ -41,12 +42,19 @@ function show(m){let d;try{d=JSON.parse(m)}catch(e){return}if(!Array.isArray(d))
 let started=false;
 async function full(){const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;try{await d.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}}
 addEventListener('pointerup',e=>{if(started&&!e.target.closest('#top'))full()});
-$('go').onclick=async()=>{started=true;$('c').blur();full();land=null;st=0;const R=window.DeviceOrientationEvent;if(R&&R.requestPermission&&await R.requestPermission()!='granted')return say('Giroskopga ruxsat berilmadi');
+function got(data,via){if(!ok){ok=true;say(via);$('top').hidden=true}heard=performance.now();show(data)}
+async function offer(){tried=performance.now();if(pc)pc.close();const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}),d=dc=p.createDataChannel('r',{ordered:false,maxRetransmits:0});
+ d.onopen=()=>{if(d===dc){say('Ulandi ✅');$('top').hidden=true}};d.onmessage=m=>{if(d===dc)got(m.data,'Ulandi ✅')};
+ await p.setLocalDescription(await p.createOffer());setTimeout(()=>{if(p===pc)ch.send({type:'broadcast',event:'offer',payload:p.localDescription}).then(()=>relay=true)},900)}
+/* kompyuter sahifasi qayta yuklansa (F1 -> WEC) o'zi qayta ulanadi */
+setInterval(()=>{const n=performance.now();if(!heard||n-heard<5000)return;
+ if(ok){ok=false;say('Qayta ulanmoqda…');$('top').hidden=false;show('["",0,"N",0,1]')}if(n-tried>8000)offer()},500);
+$('go').onclick=async()=>{started=true;$('c').blur();full();dir=0;fx=null;st=0;const R=window.DeviceOrientationEvent;if(R&&R.requestPermission&&await R.requestPermission()!='granted')return say('Giroskopga ruxsat berilmadi');
  addEventListener('deviceorientation',gy);try{await navigator.wakeLock.request('screen')}catch(e){}
- relay=false;heard=0;say('Ulanmoqda…');if(pc)pc.close();if(ch)sb.removeChannel(ch);sb=sb||supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');
- const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});dc=p.createDataChannel('r',{ordered:false,maxRetransmits:0});
- dc.onopen=()=>{say('Ulandi ✅');$('top').hidden=true};dc.onclose=()=>{if(heard)return;say('Uzildi');$('top').hidden=false;show('["",0,"N",0,1]')};dc.onmessage=m=>show(m.data);
- ch=sb.channel('rul:'+$('c').value);ch.on('broadcast',{event:'answer'},({payload})=>{if(p.signalingState=='have-local-offer')p.setRemoteDescription(payload)});
- ch.on('broadcast',{event:'h'},({payload})=>{if(dc&&dc.readyState=='open')return;if(!heard){say('Ulandi ✅ (internet orqali)');$('top').hidden=true}heard=performance.now();show(payload)});
- ch.subscribe(async s=>{if(s!='SUBSCRIBED')return;await p.setLocalDescription(await p.createOffer());setTimeout(()=>ch.send({type:'broadcast',event:'offer',payload:p.localDescription}).then(()=>relay=true),900)});
- setTimeout(()=>{if(dc.readyState!='open'&&!heard)say('Ulanmadi: kodni va Wi-Fi ni tekshiring')},9000)};</script>
+ relay=false;heard=0;ok=false;say('Ulanmoqda…');if(ch)sb.removeChannel(ch);sb=sb||supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');
+ ch=sb.channel('rul:'+$('c').value);
+ ch.on('broadcast',{event:'answer'},({payload})=>{if(pc&&pc.signalingState=='have-local-offer')pc.setRemoteDescription(payload)});
+ ch.on('broadcast',{event:'h'},({payload})=>{if(!open_())got(payload,'Ulandi ✅ (internet orqali)')});
+ let sub=false;ch.subscribe(s=>{if(s=='SUBSCRIBED'&&!sub){sub=true;offer()}});
+ setTimeout(()=>{if(!heard&&!open_())say('Ulanmadi: kodni tekshiring')},9000)};
+</script>

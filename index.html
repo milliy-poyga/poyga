@@ -3593,12 +3593,13 @@ function fuelStep(dt,racing,K,auto){
   const bot=c!==me,gas=bot||K.ArrowUp||(AUTO&&!K.ArrowDown)?1:.3;
   c.fuel=Math.max(0,c.fuel-Math.abs(c.v)*dt/lapM*per*gas*(bot?.8+.01*(cars.indexOf(c)%8):1));
  }
- if(!on){fuelWarn=false;if(hasPit){fuelUI.firstChild.textContent='Sizning boksingiz №'+(myT+1)+' · Probel';}return false}
- const here=racing&&!auto&&inBox,need=me.fuel<.98||(me.dmg>.02&&me.dmg<1),stop=here&&need&&Math.abs(me.v)<1&&!K.ArrowUp;
- if(stop){me.fuel=Math.min(1,me.fuel+.2*dt);if(me.dmg<1)me.dmg=Math.max(0,me.dmg-.25*dt)}
+ if(!hasPit)return false;
+ if(!on)fuelWarn=false;
+ const here=racing&&!auto&&inBox,need=(on&&me.fuel<.98)||(me.dmg>.02&&me.dmg<1),stop=here&&need&&Math.abs(me.v)<1&&!K.ArrowUp;
+ if(stop){if(on)me.fuel=Math.min(1,me.fuel+.2*dt);if(me.dmg<1)me.dmg=Math.max(0,me.dmg-.25*dt)}
  if(me.fuel>.5)fuelWarn=false;
- else if(me.fuel<per*1.3&&me.fuel<(FIN-me.s)/LLEN*per&&!fuelWarn){fuelWarn=true;toast('Yoqilg\'i kam! Pitstopga to\'xtang',2500)}
- fuelUI.firstChild.textContent=stop?'🔧 Quyilmoqda…':here&&need?'PIT: tormozni bosib turing':'Boks №'+(myT+1)+(BOXON?' · '+Math.round(Math.abs(myD))+' m':' · Probel');
+ else if(on&&me.fuel<per*1.3&&me.fuel<(FIN-me.s)/LLEN*per&&!fuelWarn){fuelWarn=true;toast('Yoqilg\'i kam! Pitstopga to\'xtang',2500)}
+ fuelUI.firstChild.textContent=stop?(on?'🔧 Quyilmoqda…':'🔧 Ta\'mirlanmoqda…'):here&&need?'PIT: tormozni bosib turing':'Boks №'+(myT+1)+(BOXON?' · '+Math.round(Math.abs(myD))+' m':' · Probel');
  return here&&need;
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -5859,7 +5860,9 @@ C.onclick=()=>open(last());
 <script>(()=>{const b=document.getElementById('rulb'),w=document.getElementById('rulw');if(matchMedia('(pointer:coarse)').matches){b.remove();return}
 let ch,pc,sb;const off=()=>{window.__RUL=null;const k=window.__g&&__g.keys;if(k){k.ArrowUp=0;k.ArrowDown=0;k[' ']=0}};
 b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'none';return}
- const code=String(Math.floor(1000+Math.random()*9000)),u=new URL('rul.html#'+code,location.href).href,q=qrcode(0,'M');q.addData(u);q.make();
+ let code=null;try{code=sessionStorage.getItem('qbp_rul')}catch(e){}
+ code=code||String(Math.floor(1000+Math.random()*9000));try{sessionStorage.setItem('qbp_rul',code)}catch(e){}
+ const u=new URL('rul.html#'+code,location.href).href,q=qrcode(0,'M');q.addData(u);q.make();
  w.innerHTML=q.createImgTag(5,8)+'<div>Kod: <b style="font-size:24px">'+code+'</b></div><div id="ruls">Telefon kutilmoqda…</div>';w.style.display='block';
  const say=t=>document.getElementById('ruls').textContent=t;
  sb=supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');ch=sb.channel('rul:'+code);
@@ -5876,6 +5879,7 @@ b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'
    d.onmessage=m=>apply(JSON.parse(m.data));d.onclose=()=>{clearInterval(iv);if(p!==pc)return;dopen=false;off();if(!last){say('Uzildi');w.style.display='block'}}};
   p.onconnectionstatechange=()=>{if(p===pc&&/failed|disconnected/.test(p.connectionState)){dopen=false;off();if(!last){say('Aloqa uzildi, telefonni qayta ulang');w.style.display='block'}}};
   await p.setRemoteDescription(payload);await p.setLocalDescription(await p.createAnswer());
-  setTimeout(()=>ch.send({type:'broadcast',event:'answer',payload:p.localDescription}),900)}).subscribe()}})();</script>
+  setTimeout(()=>ch.send({type:'broadcast',event:'answer',payload:p.localDescription}),900)}).subscribe()};
+ let was=null;try{was=sessionStorage.getItem('qbp_rul')}catch(e){}if(was){b.onclick();w.style.display='none'}})();</script>
 </body>
 </html>
