@@ -1384,7 +1384,10 @@ const HITU=new Float32Array(24);
 function hitUni(c){HITU.fill(0);const H=c.hm;if(H)for(let i=0;i<H.length;i++)HITU.set(H[i],i*4);return HITU}
 function dent(c,imp,x,z){dentZ(c,imp,x,z);hitMark(c,imp,x,z)}
 function crash(c,imp,x,z){dent(c,imp,x,z);if(c===me){AU.hit(imp);shake=Math.min(1,shake+imp/20)}for(let k=0;k<Math.min(16,imp*1.5|0);k++)emit(x,c.y+.5,z,2,(Math.random()-.5)*10,Math.random()*5+1,(Math.random()-.5)*10)}
-function gyroIn(ax,ay){const ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0;const t=ang==90?-ay:(ang==270||ang==-90)?ay:ang==180?-ax:ax;gyro.t=performance.now();gyro.v=clamp((Math.abs(t)<.6?0:t-Math.sign(t)*.6)/4.5*gyro.sign,-1,1)}
+let gyroLand=null;
+function gyroIn(ax,ay){const A=Math.abs(ax),B=Math.abs(ay);if(A>B*1.6)gyroLand=true;else if(B>A*1.6)gyroLand=false;else if(gyroLand===null)gyroLand=A>B;
+ const t=gyroLand?(ax>0?-ay:ay):(ay>0?ax:-ax),u=gyroLand?A:B,d=Math.atan2(t,Math.max(u,3))*180/Math.PI;
+ gyro.t=performance.now();gyro.v=clamp(Math.sign(d)*Math.max(0,Math.abs(d)-2)/43*gyro.sign,-1,1)}
 function chkRot(){$('rot').style.display=(touch&&innerHeight>innerWidth)?'flex':'none'}
 function updHelp(){$('help').textContent=!tui?"Gaz: ↑/W · Burish: ←/→ yoki A/D · Tormoz: ↓/S · To'xtab tormozni ushlab tursangiz — orqaga yuradi"
  :CTRL=='wheel'?"Rulni barmoq bilan buring · ▲ gaz · ▼ tormoz (to'xtab ushlab tursangiz — orqaga)"
@@ -1559,7 +1562,7 @@ function step_(dt){
  for(const c of cars)if(c.dmg>=1&&c.end==null&&!c.remote){c.v*=Math.max(0,1-1.8*dt);if(c===me){me.dead=(me.dead||0)+dt;const E=$('end');if(me.dead>2.5&&E.style.display=='none'){$('res').textContent='💥 Mashina ishdan chiqdi';$('vid').style.display='none';E.classList.remove('st1','st2','st3','st4');E.classList.add('sk','dead');E.style.display='flex'}}}
  $('skip').style.display=me.end!=null&&!window.__skip&&cars.some(c=>!c.hidden&&c.end==null)?'block':'none';
  const auto=me.end!=null,inp=racing&&!auto&&!omenu,K=inp?keys:{};
- let st=(K.ArrowLeft?1:0)-(K.ArrowRight?1:0);if(PAD.on&&inp)st=clamp(st-PAD.st,-1,1);if(gyro.on&&inp)st=clamp(st+gyro.v,-1,1);if(tui&&CTRL=='wheel'&&inp)st=clamp(st-WH.ang/1.25,-1,1);
+ let st=(K.ArrowLeft?1:0)-(K.ArrowRight?1:0);if(PAD.on&&inp)st=clamp(st-PAD.st,-1,1);if(gyro.on&&inp)st=clamp(st+gyro.v,-1,1);if(tui&&CTRL=='wheel'&&inp)st=clamp(st-WH.ang/1.25,-1,1);if(window.__RUL!=null&&inp)st=clamp(st+window.__RUL,-1,1);
  me.steer+=(st-me.steer)*Math.min(dt*(window.__NAV&&st?8-4*Math.min(Math.abs(me.v)/35,1):8),1);
  const dr=false,th=me.dmg<1&&(K.ArrowUp||(AUTO&&inp&&!K.ArrowDown&&me.v<VP[me.m.k][(me.i+2)%N]*1.02))?1:0,br=(K.ArrowDown||(AUTO&&inp&&!K.ArrowUp&&me.v>VP[me.m.k][(me.i+2)%N]*1.05))?1:0;
  let slipAmt=0;
@@ -5793,5 +5796,21 @@ C.onclick=()=>open(last());
 #wz #wzo button[data-k=mj]::before{background-position:50% 88%}
 @media (max-height:480px){#lgp{padding:10px 16px!important}#lgp label{margin:5px 0 2px!important}#lgp input{padding:7px 10px!important}#lgi{padding:8px!important;margin-top:8px!important}.bot-box{margin-top:8px}#lgp a#lgbot{min-height:40px;margin-top:5px}.bot-box p{display:none}}
 </style>
+<button id="rulb" style="position:fixed;left:8px;bottom:8px;z-index:99999;padding:8px 12px;border-radius:8px;border:0;background:#ffd23f;color:#000;font-weight:700">📱 Telefon rul</button>
+<div id="rulw" style="display:none;position:fixed;left:8px;bottom:52px;z-index:99999;background:#fff;color:#000;padding:12px;border-radius:10px;text-align:center"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>(()=>{const b=document.getElementById('rulb'),w=document.getElementById('rulw');if(matchMedia('(pointer:coarse)').matches){b.remove();return}
+let ch,pc,sb;const off=()=>{window.__RUL=null;const k=window.__g&&__g.keys;if(k){k.ArrowUp=0;k.ArrowDown=0}};
+b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'none';return}
+ const code=String(Math.floor(1000+Math.random()*9000)),u=new URL('rul.html#'+code,location.href).href,q=qrcode(0,'M');q.addData(u);q.make();
+ w.innerHTML=q.createImgTag(5,8)+'<div>Kod: <b style="font-size:24px">'+code+'</b></div><div id="ruls">Telefon kutilmoqda…</div>';w.style.display='block';
+ const say=t=>document.getElementById('ruls').textContent=t;
+ sb=supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');ch=sb.channel('rul:'+code);
+ ch.on('broadcast',{event:'offer'},async({payload})=>{if(pc)pc.close();off();const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  p.ondatachannel=e=>{const d=e.channel;d.onopen=()=>{say('Ulandi ✅');setTimeout(()=>w.style.display='none',1200)};
+   d.onmessage=m=>{const [st,g,br]=JSON.parse(m.data),k=window.__g&&__g.keys;window.__RUL=st;if(k){k.ArrowUp=g;k.ArrowDown=br}};d.onclose=()=>{off();say('Uzildi');w.style.display='block'}};
+  p.onconnectionstatechange=()=>{if(/failed|disconnected/.test(p.connectionState)){off();say('Aloqa uzildi, telefonni qayta ulang');w.style.display='block'}};
+  await p.setRemoteDescription(payload);await p.setLocalDescription(await p.createAnswer());
+  setTimeout(()=>ch.send({type:'broadcast',event:'answer',payload:p.localDescription}),900)}).subscribe()}})();</script>
 </body>
 </html>
