@@ -23,10 +23,14 @@ svg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}text{text-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>const $=i=>document.getElementById(i),say=t=>$('s').textContent=t;$('c').value=location.hash.slice(1);
 let dc,pc,ch,sb,st=0,g=0,br=0,pn=0,sign=1,land=null,dir=1;
-const send=()=>{if(dc&&dc.readyState=='open')dc.send(JSON.stringify([st,g,br,pn]))};setInterval(send,33);
+let relay=false,lt=0,lk='',lm=[0,0,0,0],heard=0;
+const send=()=>{const m=[st,g,br,pn];if(dc&&dc.readyState=='open'){dc.send(JSON.stringify(m));return}
+ if(!relay||!ch)return;const n=performance.now(),k=JSON.stringify([Math.round(st*40),g,br,pn]);
+ if(n-lt<66||(k==lk&&n-lt<500))return;lt=n;lk=k;ch.send({type:'broadcast',event:'d',payload:m})};
+setInterval(()=>{if(heard&&performance.now()-heard>2000&&!(dc&&dc.readyState=='open')){heard=0;say('Aloqa uzildi, kutilmoqda…');$('top').hidden=false}},500);setInterval(send,33);
 function gy(e){if(e.beta==null)return;const b=e.beta*Math.PI/180,m=e.gamma*Math.PI/180,ax=-Math.sin(m)*Math.cos(b)*9.8,ay=Math.sin(b)*9.8,A=Math.abs(ax),B=Math.abs(ay);
- if(land===null){if(Math.max(A,B)<3||Math.abs(A-B)<2)return;land=A>B;dir=(land?ax:ay)>0?1:-1}
- const t=land?-ay*dir:ax*dir,u=(land?ax:ay)*dir,d=Math.atan2(t,u>0?Math.max(u,3):u)*180/Math.PI;
+ if(land===null){if(A<3||A-B<2)return;land=true;dir=ax>0?1:-1}
+ const t=-ay*dir,u=ax*dir,d=Math.atan2(t,u>0?Math.max(u,3):u)*180/Math.PI;
  st=Math.max(-1,Math.min(1,Math.sign(d)*Math.max(0,Math.abs(d)-2)/43*sign));send()}
 for(const [id,f] of [['gs',v=>g=v],['br',v=>br=v]]){const el=$(id);const lit=v=>{f(v);$(id+'G').classList.toggle('on',!!v);send()};el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);lit(1)};el.onpointerup=el.onpointercancel=()=>lit(0);el.oncontextmenu=e=>e.preventDefault()}
 const pb=$('pit');pb.onpointerdown=e=>{e.preventDefault();pn++;send();navigator.vibrate&&navigator.vibrate(40)};
@@ -39,9 +43,10 @@ async function full(){const d=document.documentElement;if(document.fullscreenEle
 addEventListener('pointerup',e=>{if(started&&!e.target.closest('#top'))full()});
 $('go').onclick=async()=>{started=true;$('c').blur();full();land=null;st=0;const R=window.DeviceOrientationEvent;if(R&&R.requestPermission&&await R.requestPermission()!='granted')return say('Giroskopga ruxsat berilmadi');
  addEventListener('deviceorientation',gy);try{await navigator.wakeLock.request('screen')}catch(e){}
- say('Ulanmoqda…');if(pc)pc.close();if(ch)sb.removeChannel(ch);sb=sb||supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');
+ relay=false;heard=0;say('Ulanmoqda…');if(pc)pc.close();if(ch)sb.removeChannel(ch);sb=sb||supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');
  const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});dc=p.createDataChannel('r',{ordered:false,maxRetransmits:0});
- dc.onopen=()=>{say('Ulandi ✅');$('top').hidden=true};dc.onclose=()=>{say('Uzildi');$('top').hidden=false;show('["",0,"N",0,1]')};dc.onmessage=m=>show(m.data);
+ dc.onopen=()=>{say('Ulandi ✅');$('top').hidden=true};dc.onclose=()=>{if(heard)return;say('Uzildi');$('top').hidden=false;show('["",0,"N",0,1]')};dc.onmessage=m=>show(m.data);
  ch=sb.channel('rul:'+$('c').value);ch.on('broadcast',{event:'answer'},({payload})=>{if(p.signalingState=='have-local-offer')p.setRemoteDescription(payload)});
- ch.subscribe(async s=>{if(s!='SUBSCRIBED')return;await p.setLocalDescription(await p.createOffer());setTimeout(()=>ch.send({type:'broadcast',event:'offer',payload:p.localDescription}),900)});
- setTimeout(()=>{if(dc.readyState!='open')say('Ulanmadi: kodni va Wi-Fi ni tekshiring')},9000)};</script>
+ ch.on('broadcast',{event:'h'},({payload})=>{if(dc&&dc.readyState=='open')return;if(!heard){say('Ulandi ✅ (internet orqali)');$('top').hidden=true}heard=performance.now();show(payload)});
+ ch.subscribe(async s=>{if(s!='SUBSCRIBED')return;await p.setLocalDescription(await p.createOffer());setTimeout(()=>ch.send({type:'broadcast',event:'offer',payload:p.localDescription}).then(()=>relay=true),900)});
+ setTimeout(()=>{if(dc.readyState!='open'&&!heard)say('Ulanmadi: kodni va Wi-Fi ni tekshiring')},9000)};</script>

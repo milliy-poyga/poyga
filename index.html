@@ -5863,11 +5863,18 @@ b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'
  w.innerHTML=q.createImgTag(5,8)+'<div>Kod: <b style="font-size:24px">'+code+'</b></div><div id="ruls">Telefon kutilmoqda…</div>';w.style.display='block';
  const say=t=>document.getElementById('ruls').textContent=t;
  sb=supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');ch=sb.channel('rul:'+code);
- ch.on('broadcast',{event:'offer'},async({payload})=>{if(pc)pc.close();off();const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
-  p.ondatachannel=e=>{const d=e.channel;let lp=null,pt=0,iv=0;d.onopen=()=>{say('Ulandi ✅');iv=setInterval(()=>{const f=document.getElementById('fuel');if(d.readyState=='open'){const c=window.__g&&__g.me;d.send(JSON.stringify([f&&f.style.display!='none'?f.textContent.replace('Probel','PIT tugmasi'):'',c?Math.round(Math.abs(c.v)*3.6):0,c?(c.rvm?'R':(c.gear||0)+1):'N',c&&c.rpmN||0,c&&c.fuel!=null?c.fuel:1]))}},100);setTimeout(()=>w.style.display='none',1200)};
-   d.onmessage=m=>{const [st,g,br,pn]=JSON.parse(m.data),k=window.__g&&__g.keys;window.__RUL=st;if(k){k.ArrowUp=g;k.ArrowDown=br;
-     if(pn!=null){if(lp===null)lp=pn;else if(pn>lp){lp=pn;k[' ']=1;clearTimeout(pt);pt=setTimeout(()=>k[' ']=0,150)}}}};d.onclose=()=>{clearInterval(iv);off();say('Uzildi');w.style.display='block'}};
-  p.onconnectionstatechange=()=>{if(/failed|disconnected/.test(p.connectionState)){off();say('Aloqa uzildi, telefonni qayta ulang');w.style.display='block'}};
+ let lp=null,pt=0,last=0,dopen=false,ht=0;
+ const info=()=>{const f=document.getElementById('fuel'),c=window.__g&&__g.me;return JSON.stringify([f&&f.style.display!='none'?f.textContent.replace('Probel','PIT tugmasi'):'',c?Math.round(Math.abs(c.v)*3.6):0,c?(c.rvm?'R':(c.gear||0)+1):'N',c&&c.rpmN||0,c&&c.fuel!=null?c.fuel:1])};
+ const apply=([st,g,br,pn])=>{const k=window.__g&&__g.keys;window.__RUL=st;if(!k)return;k.ArrowUp=g;k.ArrowDown=br;
+  if(pn!=null){if(lp===null)lp=pn;else if(pn>lp){lp=pn;k[' ']=1;clearTimeout(pt);pt=setTimeout(()=>k[' ']=0,150)}}};
+ ch.on('broadcast',{event:'d'},({payload})=>{if(dopen||!Array.isArray(payload))return;
+  if(!last){say('Ulandi ✅ (internet orqali)');setTimeout(()=>w.style.display='none',1200)}last=Date.now();apply(payload)});
+ setInterval(()=>{if(dopen||!last)return;const n=Date.now();if(n-last>1500){last=0;off();say('Uzildi');w.style.display='block';return}
+  if(n-ht>=250){ht=n;ch.send({type:'broadcast',event:'h',payload:info()})}},100);
+ ch.on('broadcast',{event:'offer'},async({payload})=>{if(pc)pc.close();off();lp=null;dopen=false;last=0;const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  p.ondatachannel=e=>{const d=e.channel;let iv=0;d.onopen=()=>{dopen=true;say('Ulandi ✅');setTimeout(()=>w.style.display='none',1200);iv=setInterval(()=>{if(d.readyState=='open')d.send(info())},100)};
+   d.onmessage=m=>apply(JSON.parse(m.data));d.onclose=()=>{clearInterval(iv);if(p!==pc)return;dopen=false;off();if(!last){say('Uzildi');w.style.display='block'}}};
+  p.onconnectionstatechange=()=>{if(p===pc&&/failed|disconnected/.test(p.connectionState)){dopen=false;off();if(!last){say('Aloqa uzildi, telefonni qayta ulang');w.style.display='block'}}};
   await p.setRemoteDescription(payload);await p.setLocalDescription(await p.createAnswer());
   setTimeout(()=>ch.send({type:'broadcast',event:'answer',payload:p.localDescription}),900)}).subscribe()}})();</script>
 </body>
