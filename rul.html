@@ -29,10 +29,10 @@ const send=()=>{const m=[st,g,br,pn];if(open_()){dc.send(JSON.stringify(m));retu
  if(n-lt<66||(k==lk&&n-lt<500))return;lt=n;lk=k;ch.send({type:'broadcast',event:'d',payload:m})};setInterval(send,33);
 /* rul burchagi: telefon yotiq; tomon (dir) doim tekshiriladi, shuning uchun teskari qolib ketmaydi */
 function gy(e){if(e.beta==null||e.gamma==null)return;const b=e.beta*Math.PI/180,m=e.gamma*Math.PI/180,ax=-Math.sin(m)*Math.cos(b)*9.8,ay=Math.sin(b)*9.8;
- if(fx===null){fx=ax;fy=ay}else{fx+=(ax-fx)*.35;fy+=(ay-fy)*.35}
+ if(fx===null){fx=ax;fy=ay}else{fx+=(ax-fx)*.7;fy+=(ay-fy)*.7}
  if(!dir){if(Math.abs(fx)<3||Math.abs(fx)-Math.abs(fy)<2)return;dir=fx>0?1:-1}else if(fx*dir<-4)dir=-dir;
- const d=Math.atan2(-fy*dir,Math.max(fx*dir,3))*180/Math.PI,x=Math.min(1,Math.max(0,Math.abs(d)-3)/62);
- st=Math.sign(d)*Math.pow(x,1.35);send()}
+ const d=Math.atan2(-fy*dir,Math.max(fx*dir,3))*180/Math.PI,x=Math.min(1,Math.max(0,Math.abs(d)-2)/28);
+ st=Math.sign(d)*x;send()}
 for(const [id,f] of [['gs',v=>g=v],['br',v=>br=v]]){const el=$(id);const lit=v=>{f(v);$(id+'G').classList.toggle('on',!!v);send()};el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);lit(1)};el.onpointerup=el.onpointercancel=()=>lit(0);el.oncontextmenu=e=>e.preventDefault()}
 const pb=$('pit');pb.onpointerdown=e=>{e.preventDefault();pn++;send();navigator.vibrate&&navigator.vibrate(40)};
 const leds=[...document.querySelectorAll('.led')];
