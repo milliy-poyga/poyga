@@ -1564,18 +1564,21 @@ function step_(dt){
  const auto=me.end!=null,inp=racing&&!auto&&!omenu,K=inp?keys:{};
  let st=(K.ArrowLeft?1:0)-(K.ArrowRight?1:0);if(PAD.on&&inp)st=clamp(st-PAD.st,-1,1);if(gyro.on&&inp)st=clamp(st+gyro.v,-1,1);if(tui&&CTRL=='wheel'&&inp)st=clamp(st-WH.ang/1.25,-1,1);if(window.__RUL!=null&&inp)st=clamp(st+window.__RUL,-1,1);
  me.steer+=(st-me.steer)*(window.__RUL!=null&&inp?1:Math.min(dt*(window.__NAV&&st?22-6*Math.min(Math.abs(me.v)/35,1):28),1));
- const dr=false,th=me.dmg<1&&(K.ArrowUp||(AUTO&&inp&&!K.ArrowDown&&me.v<VP[me.m.k][(me.i+2)%N]*1.02))?1:0,br=(K.ArrowDown||(AUTO&&inp&&!K.ArrowUp&&me.v>VP[me.m.k][(me.i+2)%N]*1.05))?1:0;
+ const dr=false,th=me.dmg<1&&!(me.fuel<=0)&&(K.ArrowUp||(AUTO&&inp&&!K.ArrowDown&&me.v<VP[me.m.k][(me.i+2)%N]*1.02))?1:0,br=(K.ArrowDown||(AUTO&&inp&&!K.ArrowUp&&me.v>VP[me.m.k][(me.i+2)%N]*1.05))?1:0;
  const pitHold=fuelStep(dt,racing,K,auto);
+ /* yoqilg'i tugadi: mashina to'xtagach oyna chiqadi (boksda turgan bo'lsa quyiladi) */
+ if(racing&&me.end==null&&me.fuel<=0&&me.dmg<1&&!pitHold){if(!me.dry){me.dry=.001;toast('⛽ Yoqilg\'i tugadi!',2500)}
+  if(Math.abs(me.v)<3){me.dry+=dt;const E=$('end');if(me.dry>2&&E.style.display=='none'){$('res').textContent='⛽ Yoqilg\'ingiz tugadi';$('vid').style.display='none';E.classList.remove('st1','st2','st3','st4');E.classList.add('sk','dead');E.style.display='flex'}}}else if(me.fuel>0)me.dry=0;
  let slipAmt=0;
  if(!auto){
   const v0=me.v,off=Math.abs(me.o)>KB,q0=T[me.i],al=Math.sin(me.h)*q0.tx+Math.cos(me.h)*q0.tz,grade=window.__NAV?0:(elev(me.i+me.f+1)-elev(me.i+me.f-1))/(2*SEGL),nvg=window.__NAV&&!me.air?clamp((QZ.surf(me.x+Math.sin(me.h)*1.3,me.z+Math.cos(me.h)*1.3)-QZ.surf(me.x-Math.sin(me.h)*1.3,me.z-Math.cos(me.h)*1.3))/2.6,-.6,.6):0;
   const S=SP(me),gu=window.__NAV?(me.air?.05:.9):(off?.65:1),gd=window.__NAV?(me.air?.05:.8):gu;
-  if(!me.rvm){if(br&&!th&&!pitHold&&me.v<=.6){me.bt=(me.bt||0)+dt;if(me.bt>=.5){me.rvm=true;me.bt=0;me.gear=0;me.v=Math.min(me.v,0)}}else me.bt=0}
+  if(!me.rvm){if(br&&!th&&!pitHold&&!(me.fuel<=0)&&me.v<=.6){me.bt=(me.bt||0)+dt;if(me.bt>=.5){me.rvm=true;me.bt=0;me.gear=0;me.v=Math.min(me.v,0)}}else me.bt=0}
   if(me.rvm){const av=Math.abs(me.v);let ra;
    if(th)ra=9*gu;else if(br&&me.dmg>=1)ra=2.4;else if(br)ra=-RACC*gu*clamp(1-Math.pow(av/RMAX,3),0,1)+.3;else ra=2.4+PH.resist(S,av);
    me.v+=(ra-9.8*(grade*al+nvg))*dt;me.v=Math.max(-RMAX*1.03,me.v);
    if(me.v>=0){me.v=0;me.rvm=false}}
-  else{const acc=PH.drive(S,me.v,me.gear,th*(shiftCut>0?0:1)*(1-.6*me.dmg*me.dmg)*(me.fuel<=0?.35:1))*gd-PH.resist(S,me.v)-(th?0:.6)-br*PH.brkMax(S,me.v)*gd-9.8*(grade*al+nvg);
+  else{const acc=PH.drive(S,me.v,me.gear,th*(shiftCut>0?0:1)*(1-.6*me.dmg*me.dmg))*gd-PH.resist(S,me.v)-(th?0:.6)-br*PH.brkMax(S,me.v)*gd-9.8*(grade*al+nvg);
   me.v+=acc*dt;me.v=Math.max(0,me.v)}
   let rate=me.steer*Math.min(me.v/8,1)*(dr?2.8:2.2)*(1-me.v/190);
   if(me.air)rate=0;
