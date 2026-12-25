@@ -34,7 +34,10 @@ const leds=[...document.querySelectorAll('.led')];
 function show(m){let d;try{d=JSON.parse(m)}catch(e){return}if(!Array.isArray(d))return;const [t,v,gr,r,fu]=d;$('info').textContent=t;$('spd').textContent=v;$('gear').textContent=gr;
  const n=Math.round(r*leds.length),red=r>.93;leds.forEach((l,i)=>l.style.fill=i<n?(red?'#3b7bff':i<5?'#2dff62':i<10?'#ff2d20':'#3b7bff'):'#222');
  $('fuel').setAttribute('width',Math.max(0,Math.min(1,fu))*120);$('fuel').style.fill=fu<.25?'#ff2d20':'#2dff62'}
-$('go').onclick=async()=>{land=null;st=0;const R=window.DeviceOrientationEvent;if(R&&R.requestPermission&&await R.requestPermission()!='granted')return say('Giroskopga ruxsat berilmadi');
+let started=false;
+async function full(){const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;try{await d.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}}
+addEventListener('pointerup',e=>{if(started&&!e.target.closest('#top'))full()});
+$('go').onclick=async()=>{started=true;$('c').blur();full();land=null;st=0;const R=window.DeviceOrientationEvent;if(R&&R.requestPermission&&await R.requestPermission()!='granted')return say('Giroskopga ruxsat berilmadi');
  addEventListener('deviceorientation',gy);try{await navigator.wakeLock.request('screen')}catch(e){}
  say('Ulanmoqda…');if(pc)pc.close();if(ch)sb.removeChannel(ch);sb=sb||supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');
  const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});dc=p.createDataChannel('r',{ordered:false,maxRetransmits:0});
