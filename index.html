@@ -1384,9 +1384,9 @@ const HITU=new Float32Array(24);
 function hitUni(c){HITU.fill(0);const H=c.hm;if(H)for(let i=0;i<H.length;i++)HITU.set(H[i],i*4);return HITU}
 function dent(c,imp,x,z){dentZ(c,imp,x,z);hitMark(c,imp,x,z)}
 function crash(c,imp,x,z){dent(c,imp,x,z);if(c===me){AU.hit(imp);shake=Math.min(1,shake+imp/20)}for(let k=0;k<Math.min(16,imp*1.5|0);k++)emit(x,c.y+.5,z,2,(Math.random()-.5)*10,Math.random()*5+1,(Math.random()-.5)*10)}
-let gyroLand=null;
-function gyroIn(ax,ay){const A=Math.abs(ax),B=Math.abs(ay);if(A>B*1.6)gyroLand=true;else if(B>A*1.6)gyroLand=false;else if(gyroLand===null)gyroLand=A>B;
- const t=gyroLand?(ax>0?-ay:ay):(ay>0?ax:-ax),u=gyroLand?A:B,d=Math.atan2(t,Math.max(u,3))*180/Math.PI;
+let gyroLand=null,gyroDir=1,gyroLast=0;
+function gyroIn(ax,ay){const A=Math.abs(ax),B=Math.abs(ay);if(performance.now()-gyroLast>1000)gyroLand=null;gyroLast=performance.now();if(gyroLand===null){if(Math.max(A,B)<3||Math.abs(A-B)<2)return;gyroLand=A>B;gyroDir=(gyroLand?ax:ay)>0?1:-1}
+ const t=gyroLand?-ay*gyroDir:ax*gyroDir,u=(gyroLand?ax:ay)*gyroDir,d=Math.atan2(t,u>0?Math.max(u,3):u)*180/Math.PI;
  gyro.t=performance.now();gyro.v=clamp(Math.sign(d)*Math.max(0,Math.abs(d)-2)/43*gyro.sign,-1,1)}
 function chkRot(){$('rot').style.display=(touch&&innerHeight>innerWidth)?'flex':'none'}
 function updHelp(){$('help').textContent=!tui?"Gaz: ↑/W · Burish: ←/→ yoki A/D · Tormoz: ↓/S · To'xtab tormozni ushlab tursangiz — orqaga yuradi"
@@ -1563,7 +1563,7 @@ function step_(dt){
  $('skip').style.display=me.end!=null&&!window.__skip&&cars.some(c=>!c.hidden&&c.end==null)?'block':'none';
  const auto=me.end!=null,inp=racing&&!auto&&!omenu,K=inp?keys:{};
  let st=(K.ArrowLeft?1:0)-(K.ArrowRight?1:0);if(PAD.on&&inp)st=clamp(st-PAD.st,-1,1);if(gyro.on&&inp)st=clamp(st+gyro.v,-1,1);if(tui&&CTRL=='wheel'&&inp)st=clamp(st-WH.ang/1.25,-1,1);if(window.__RUL!=null&&inp)st=clamp(st+window.__RUL,-1,1);
- me.steer+=(st-me.steer)*Math.min(dt*(window.__NAV&&st?8-4*Math.min(Math.abs(me.v)/35,1):8),1);
+ me.steer+=(st-me.steer)*Math.min(dt*(window.__NAV&&st?22-6*Math.min(Math.abs(me.v)/35,1):28),1);
  const dr=false,th=me.dmg<1&&(K.ArrowUp||(AUTO&&inp&&!K.ArrowDown&&me.v<VP[me.m.k][(me.i+2)%N]*1.02))?1:0,br=(K.ArrowDown||(AUTO&&inp&&!K.ArrowUp&&me.v>VP[me.m.k][(me.i+2)%N]*1.05))?1:0;
  let slipAmt=0;
  if(!auto){
@@ -1576,14 +1576,14 @@ function step_(dt){
    if(me.v>=0){me.v=0;me.rvm=false}}
   else{const acc=PH.drive(S,me.v,me.gear,th*(shiftCut>0?0:1)*(1-.6*me.dmg*me.dmg))*gd-PH.resist(S,me.v)-(th?0:.6)-br*PH.brkMax(S,me.v)*gd-9.8*(grade*al+nvg);
   me.v+=acc*dt;me.v=Math.max(0,me.v)}
-  let rate=me.steer*Math.min(me.v/14,1)*(dr?1.95:1.35)*(1-me.v/190);
+  let rate=me.steer*Math.min(me.v/8,1)*(dr?2.8:2.2)*(1-me.v/190);
   if(me.air)rate=0;
-  const rg=PH.latMax(S,Math.abs(me.v))*gu*(br&&me.v>15?(window.__NAV?.92:.8):1)*(dr?1.45:1)/Math.max(Math.abs(me.v),3);if(window.__NAV)rate=clamp(rate,-rg*1.6,rg*1.6);const ex=Math.abs(rate)-rg;
+  const rg=1.35*PH.latMax(S,Math.abs(me.v))*gu*(br&&me.v>15?(window.__NAV?.92:.8):1)*(dr?1.45:1)/Math.max(Math.abs(me.v),3);if(window.__NAV)rate=clamp(rate,-rg*1.6,rg*1.6);const ex=Math.abs(rate)-rg;
   if(ex>0){rate=Math.sign(rate)*(rg+ex*(window.__NAV?.6:.3));me.v*=Math.max(0,1-ex*.3*dt);me.lat+=Math.sign(rate)*ex*me.v*(window.__NAV?.1:.25)*dt}
   me.over=ex>0?ex/rg:0;const dh=rate*dt;me.h+=dh;
   if(window.__NAV&&!st&&!me.air&&!me.rvm&&me.v>5&&Math.abs(me.o)<5){const t=T[(me.i+5)%N],d0=Math.atan2(t.x-me.x,t.z-me.z)-me.h,df=Math.atan2(Math.sin(d0),Math.cos(d0));if(Math.abs(df)<.7)me.h+=df*Math.min(1,dt*1.8)}
   const lat0=me.lat;me.lat+=me.v*dh;me.v-=lat0*dh;
-  const G=me.air?0:window.__NAV?((br&&me.v>20)?5:8):dr?3.2:(br&&me.v>20)?3.4:off?4.5:7;
+  const G=me.air?0:window.__NAV?((br&&me.v>20)?5:8):dr?3.2:(br&&me.v>20)?6:off?7:14;
   me.lat*=Math.exp(-G*dt);me.v=Math.sign(me.v)*Math.max(0,Math.abs(me.v)-Math.abs(me.lat)*.25*dt);
   me.drift+=((window.__NAV?me.steer*.17*clamp((me.v-6)/14,0,1):dr?me.steer*.25:0)-me.drift)*Math.min(dt*5,1);
   me.x+=(Math.sin(me.h)*me.v-Math.cos(me.h)*me.lat)*dt;me.z+=(Math.cos(me.h)*me.v+Math.sin(me.h)*me.lat)*dt;
@@ -1706,7 +1706,7 @@ function dparts(parts,M,Bm,pass,gp,tint,far){const um=PR.u('m');
   const p=far?p0.l:p0;
   if(pass)setMat(M,mt,tint);gl.uniformMatrix4fv(um,false,Bm);gl.bindVertexArray(p.vao);gl.drawElements(gl.TRIANGLES,p.n,gl.UNSIGNED_INT,0)}}
 function dcar(c,B,pass,gp,far){const M=c.m;if(window.__NAV)gl.uniform1f(carp.u('uBoost'),CN[M.k]=='puma'||CN[M.k]=='evo9'?0:1);if(PASS)gl.uniform4fv(PR.u('hit'),hitUni(c));dparts(M.body,M,B,pass,gp,c.tint,far);if(PASS)gl.uniform4fv(PR.u('hit'),HITU.fill(0));
- for(let k=0;k<4;k++){const C=M.cen[k],S=mul(B,mul(trn(C[0],C[1]+(c.wdy?c.wdy[k]:0),C[2]),rotY(k<2?c.steer*.4:0)));
+ for(let k=0;k<4;k++){const C=M.cen[k],S=mul(B,mul(trn(C[0],C[1]+(c.wdy?c.wdy[k]:0),C[2]),rotY(k<2?c.steer*.6:0)));
   if(M.cl[k].length)dparts(M.cl[k],M,S,pass,gp,c.tint,far);dparts(M.w[k],M,mul(S,spinM(M.ax&&M.ax[k],c.spin)),pass,gp,c.tint,far)}}
 function carSetup(vp,lm,eye){PR=carp;PASS=1;gl.useProgram(carp.p);const u=carp.u;gl.uniformMatrix4fv(u('vp'),false,vp);gl.uniformMatrix4fv(u('lm'),false,lm);gl.uniform3fv(u('eye'),eye);gl.uniform1i(u('sm'),0);gl.uniform1i(u('tB'),2);gl.uniform1i(u('tN'),3);gl.uniform1i(u('tR'),4);gl.uniform1i(u('tE'),5);gl.uniform1f(u('al'),1);gl.uniform1f(u('gh'),0);gl.uniform1f(u('rv'),0);if(window.__NAV)gl.uniform1f(u('uEve'),QZ.eve||0)}
 function drawCars(vp,lm,eye){carSetup(vp,lm,eye);const L=[];
@@ -1910,7 +1910,7 @@ function loop(now){const t0=performance.now();__PF.tick(now);try{loop_(now)}fina
 function loop_(now){const dt=Math.min((now-last)/1000,.05);last=now;clock+=dt;try{padPoll()}catch(e){}if(XR.s||window.__FAKEVR)camMode=2;if(ONL.on)paused=false;else omenu=false;whUpd(dt);const RP=window.__REP;if(RP){RP.tick(now);if(!RP.audio)AU.quiet()}else step(dt);
  /* menyu va start oldidan mashinani yer ustiga qo'yish */
  if(window.__NAV&&(SHOW||PO||count>0)){for(const c of cars){const q={...c},o=track(q);c.y=groundH(q,o);c.gy=undefined;c.air=false;c.vy=0}camY=me.y}
- camH+=Math.atan2(Math.sin(me.h-camH),Math.cos(me.h-camH))*Math.min(dt*(PO?2.2:4),1);lcam+=((LAMP.length&&poDone&&!PO&&count>0&&me.end==null&&LIT_N>0?1:0)-lcam)*Math.min(dt*2.5,1);camY+=(me.y-camY)*Math.min(dt*5,1);shake=Math.max(0,shake-dt*2.2);showUpd(dt);if(!RP&&window.__BG)window.__BG(dt,me.end!=null||paused||$('go').style.display!='none');LIVE&&LIVE.pre();try{render()}catch(e){if(XR.s&&!window.__xe){window.__xe=1;try{toast('VR render xatosi: '+(e&&e.message||e),5000)}catch(_){}}console.error(e)}LIVE&&LIVE.post();if(RP)RP.after(now);
+ camH+=Math.atan2(Math.sin(me.h-camH),Math.cos(me.h-camH))*Math.min(dt*(PO?2.2:11),1);lcam+=((LAMP.length&&poDone&&!PO&&count>0&&me.end==null&&LIT_N>0?1:0)-lcam)*Math.min(dt*2.5,1);camY+=(me.y-camY)*Math.min(dt*5,1);shake=Math.max(0,shake-dt*2.2);showUpd(dt);if(!RP&&window.__BG)window.__BG(dt,me.end!=null||paused||$('go').style.display!='none');LIVE&&LIVE.pre();try{render()}catch(e){if(XR.s&&!window.__xe){window.__xe=1;try{toast('VR render xatosi: '+(e&&e.message||e),5000)}catch(_){}}console.error(e)}LIVE&&LIVE.post();if(RP)RP.after(now);
  const waiting=$('go').style.display!='none';if(waiting||paused)AU.quiet();
  const UI_=(()=>{const n=performance.now();if(n-(window.__uiT||0)>90){window.__uiT=n;return true}return false})();
  const pzOn=paused||(ONL.on&&omenu);$('pz').style.display=pzOn?'flex':'none';
