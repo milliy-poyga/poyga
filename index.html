@@ -1629,25 +1629,51 @@ function step_(dt){
   /* rally: oldindagi mashinaga yetib bormaydi (kutgan vaqti natijasidan ayriladi) */
   c.hold=false;if(window.__NAV&&c!==me&&c.end==null&&racing){let ah=null;for(const o of cars){if(o===c||o.hidden||o.end!=null||o.s<=c.s||(o!==me&&time<(o.wait||0)))continue;if(!ah||o.s<ah.s)ah=o}
    if(ah){const gap=(ah.s-c.s)*SEGL;if(gap<110){const lim=Math.max(0,ah.v)*clamp((gap-35)/45,0,1);if(lim<cap){c.held=(c.held||0)+dt*(1-lim/cap);cap=lim;c.hold=true}}}}
-  if(c.end==null&&c!==me){const k1=T[(c.i+10)%N],k2=T[(c.i+30)%N],a1=Math.atan2(k1.tx,k1.tz),a2=Math.atan2(k2.tx,k2.tz),ca=Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1)));if(!window.__SAM)cap*=1+clamp((me.s-c.s)/100*.03,-.03,.03)}
+  if(c.end==null&&c!==me){const k1=T[(c.i+10)%N],k2=T[(c.i+30)%N],a1=Math.atan2(k1.tx,k1.tz),a2=Math.atan2(k2.tx,k2.tz),ca=Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1)));}
   if(c!==me&&racing&&c.end==null){if(c.rvT>0){c.rvT-=dt;c.rvm=c.rvT>0}else{c.rvm=false;if(!c.pit&&!c.out&&!c.hold&&time>2.5&&Math.abs(c.v)<1.3){c.stk=(c.stk||0)+dt;if(c.stk>1.4){c.rvT=1.4+Math.random()*.9;c.stk=0;c.rvm=true}}else c.stk=0}}
   if(c!==me&&c.rvm){c.v=Math.max(-RMAX*.9,c.v-4.5*dt);c.gear=0;c.cut=0;c.rpm=Sc.idle+Sc.red*.3}else{const ng=PH.gearFor(Sc,Math.max(0,c.v),c.gear||0);if(ng>(c.gear||0))c.cut=Sc.sh;c.gear=ng;c.cut=(c.cut||0)-dt;
    if(racing){if(c.v<cap)c.v=Math.min(cap,c.v+(PH.drive(Sc,c.v,c.gear,c.cut>0?0:SKILL*(1-.2*c.dmg)*(c.fuel<=0?.35:1))-PH.resist(Sc,c.v))*dt);else c.v=Math.max(cap,c.v-PH.brkMax(Sc,c.v)*.9*dt)}
    c.rpm=PH.rpmOf(Sc,c.v,c.gear,racing?1:0)}
   c.errT-=dt;if(c.errT<=0){c.errT=3+Math.random()*8;if(c.end==null&&c!==me&&Math.random()<.75-.3*c.ag){c.err=1.1+Math.random()*1.1;c.errS=Math.random()<.5?-1:1}}if(c.err>0)c.err-=dt;
   let tg=c.base*(window.__NAV?.4:1);
-  if(c!==me&&c.end==null&&!window.__NAV){let ad=14,ah=null;for(const o of cars){if(o===c)continue;const ds=o.s-c.s;if(ds>0&&ds<ad&&Math.abs(o.o-c.o)<3.6){ad=ds;ah=o}}
-   if(ah){let side=c.o>=ah.o?1:-1;if(Math.abs(ah.o+side*4.2)>HW-2)side=-side;tg=clamp(ah.o+side*4.2,-(HW-2),HW-2)}
-   else if(c.ag>.75&&me.s<c.s&&c.s-me.s<10&&Math.abs(me.o-c.o)<6)tg=clamp(me.o,-(HW-2),HW-2)}
+  if(c!==me&&!window.__NAV){c.rt=(c.rt||0)-dt;
+    if(c.rt<=0){c.rt=.14+.16*(1-c.ag)+Math.random()*.06;c.see=null;c.lim=1e9;
+     const v=Math.max(0,c.v),far=12+v*(1.3-.4*c.ag);let best=far;
+     for(const o of cars){if(o===c||o.hidden)continue;const g=(((o.s-c.s)%LLEN+LLEN*1.5)%LLEN-LLEN/2)*SEGL,dl=c.o-o.o;
+      if(Math.abs(g)<7&&Math.abs(dl)<3.8){const sd=dl>=0?1:-1;c.see=clamp(o.o+sd*3.8,-(HW-1),HW-1);continue}
+      if(g<=0||g>best||Math.abs(dl)>3.4)continue;best=g;
+      let sd=dl>=0?1:-1;if(Math.abs(o.o+sd*4)>HW-1.5)sd=-sd;c.see=clamp(o.o+sd*4,-(HW-1),HW-1);
+      const room=g-6,cl=v-Math.max(0,o.v);
+      if(cl>0&&room<cl*(1.6-.7*c.ag)+5)c.lim=Math.max(room>0?4:0,Math.max(0,o.v)+room*(.45+.35*c.ag))}}
+    if(c.end==null){if(c.see!=null)tg=c.see;if(c.lim<cap){cap=c.lim;if(c.lim>0)c.hold=true}}}
   tg+=Math.sin(clock*.8+c.ag*17)*(window.__NAV?.35:.7); /* bir chiziqda yurmaydi */
+  /* yonma-yon kelganda bot o'yinchiga joy qoldiradi */
+  if(c!==me&&c.end==null&&!window.__NAV&&Math.abs(me.s-c.s)*SEGL<8){const side=c.o>=me.o?1:-1;if((tg-me.o)*side<3.4)tg=clamp(me.o+side*3.4,-(HW-1),HW-1)}
   if(c!==me&&c.ptg!=null)tg=c.ptg;
   if(c.err>0)tg=clamp(tg+c.errS*(window.__NAV?1.6:3),-(HW-1),HW-1); /* burilishda keng ketadi */
   c.off+=(tg-c.off)*Math.min(dt*(c.ptg!=null?3:1.3),1);
-  const k=(c.i+(c.ptg!=null?3:7))%N,t=at(k,c.off),want=Math.atan2(t[0]-c.x,t[2]-c.z)+(c.err>0?c.errS*.1:0);
-  const d=Math.atan2(Math.sin(want-c.h),Math.cos(want-c.h));{let dh=d*Math.min(dt*5,1);const rgA=PH.latMax(Sc,Math.abs(c.v))/Math.max(Math.abs(c.v),3)*dt;if(Math.abs(dh)>rgA){c.v*=1-Math.min(.5,(Math.abs(dh)-rgA)/rgA*.6)*dt;dh=Math.sign(dh)*rgA}c.h+=dh}
-  c.steer+=(clamp(d*2.5,-1,1)-c.steer)*Math.min(dt*8,1);
-  {const g=Math.min(1,c.v*c.v*Math.abs(KS[c.i])/(Sc.mu*9.81)),amp=(window.__NAV?.38:.11)*(c.err>0?1.5:1);c.drift+=(clamp(d*12,-1,1)*g*amp+Math.sin(clock*9+c.ag*30)*g*.025-c.drift)*Math.min(dt*3.5,1)}c.lat*=Math.exp(-6*dt);
+  const la=c.ptg!=null?3:Math.round(clamp((5+Math.abs(c.v)*.3)/SEGL,3,16)),k=(c.i+la)%N,t=at(k,c.off),want=Math.atan2(t[0]-c.x,t[2]-c.z)+(c.err>0?c.errS*.08:0);
+  const d=Math.atan2(Math.sin(want-c.h),Math.cos(want-c.h)),V=c.v,bb=V>cap+1;
+  const f=Math.min(V/8,1)*2.2*(1-V/190),need=2*Math.max(Math.abs(V),4)*Math.sin(clamp(d,-1.5,1.5))/Math.max(4,Math.hypot(t[0]-c.x,t[2]-c.z))*(V<0?-1:1);
+  const st=Math.abs(f)>.05?clamp(need/f*1.15,-1,1):Math.sign(d)*(V<0?-1:1);
+  c.steer+=(st-c.steer)*Math.min(dt*(7+6*c.ag),1); /* rulni bir zumda burib bo'lmaydi */
+  let rate=c.air?0:c.steer*f;
+  const rg=1.35*PH.latMax(Sc,Math.abs(V))*(bb&&V>15?(window.__NAV?.92:.8):1)/Math.max(Math.abs(V),3);
+  if(window.__NAV)rate=clamp(rate,-rg*1.6,rg*1.6);const ex=Math.abs(rate)-rg;
+  if(ex>0){rate=Math.sign(rate)*(rg+ex*(window.__NAV?.6:.3));c.v*=Math.max(0,1-ex*.3*dt);c.lat+=Math.sign(rate)*ex*c.v*(window.__NAV?.1:.25)*dt}
+  const dh=rate*dt,l0=c.lat;c.h+=dh;c.lat+=c.v*dh;c.v-=l0*dh;
+  c.lat*=Math.exp(-(c.air?0:window.__NAV?(bb&&V>20?5:8):bb&&V>20?6:Math.abs(c.o)>KB?7:14)*dt);
+  c.v=Math.sign(c.v)*Math.max(0,Math.abs(c.v)-Math.abs(c.lat)*.25*dt);
+  {const g=Math.min(1,c.v*c.v*Math.abs(KS[c.i])/(Sc.mu*9.81));c.drift+=((window.__NAV?c.steer*.17*clamp((c.v-6)/14,0,1):clamp(c.lat*.03,-.2,.2)*g)-c.drift)*Math.min(dt*5,1)}
   c.x+=(Math.sin(c.h)*c.v-Math.cos(c.h)*c.lat)*dt;c.z+=(Math.cos(c.h)*c.v+Math.sin(c.h)*c.lat)*dt;track(c);
+  if(c!==me){const q=T[c.i];if(!PITZ(c.i))c.pl=false;else if(PITO(c.i))c.pl=c.o>WB;
+   const pit=c.pit||c.out||c.pl,hi=window.__NAV?7.5:pit?Math.max(WL,Math.min(WB+9.8,PF(c.i)-1.2)):WL,lw=window.__NAV?-7.5:-WL;
+   if(!window.__NAV&&Math.abs(c.o)>KB&&!(PITZ(c.i)&&c.o>0))c.v-=c.v*1.1*dt;
+   if(c.o>hi||c.o<lw){const sg=c.o>hi?1:-1,e=c.o-(sg>0?hi:lw);c.x-=q.nx*e;c.z-=q.nz*e;const imp=bump(c,-sg*q.nx,-sg*q.nz,.25);
+    if((Math.sin(c.h)*q.nx+Math.cos(c.h)*q.nz)*sg*(Math.sign(c.v)||1)>0){let th=Math.atan2(q.tx,q.tz);if(Math.cos(c.h-th)<0)th+=Math.PI;c.h+=Math.atan2(Math.sin(th-c.h),Math.cos(th-c.h))*Math.min(1,dt*7);c.lat*=Math.max(0,1-5*dt)}
+    if(imp>(window.__NAV?8:3)){c.dmg=Math.min(1,(c.dmg||0)+imp*.0035);crash(c,imp,c.x+sg*q.nx*1.2,c.z+sg*q.nz*1.2)}c.v*=1-2*dt}
+   if(window.__NAV)for(const r of QZ.OB){if(Math.abs(r.x-c.x)>4||Math.abs(r.z-c.z)>4||c.y>r.top||(r.r>.25&&r.top-c.y<.75))continue;
+    const dx=c.x-r.x,dz=c.z-r.z,m=Math.hypot(dx,dz),R=r.r+1.05;if(!m||m>=R)continue;c.x+=dx/m*(R-m);c.z+=dz/m*(R-m);const imp=bump(c,dx/m,dz/m,0);if(imp>2){c.dmg=Math.min(1,(c.dmg||0)+imp*.006);crash(c,imp,r.x,r.z)}}}
   c.spin+=c.v*dt/c.m.rr;c.roll+=(c.steer*Math.min(c.v/30,1)*.04-c.roll)*Math.min(dt*6,1);c.brk+=((c.v>cap+1?1:0)-c.brk)*Math.min(dt*12,1);
   if(!window.__NAV&&Math.abs(c.drift)>.13&&Math.random()<.5)for(const s of[-1,1]){const p=rearP(c,s);emit(p[0],c.y+.3,p[1],0)}
  }
@@ -1658,9 +1684,10 @@ function step_(dt){
  for(let it=0;it<3;it++)for(let a=0;a<cars.length;a++)for(let b=a+1;b<cars.length;b++){const A=cars[a],B=cars[b];
   if(A.hidden||B.hidden||(A.remote&&B.remote)||Math.abs(A.y-B.y)>1.4||Math.hypot(B.x-A.x,B.z-A.z)>7)continue;
   const[deep,nx,nz]=obb(A,B);
-  if(!deep)continue;const wa=A.remote?0:B.remote?1:.5,wb=1-wa;A.x-=nx*deep*wa;A.z-=nz*deep*wa;B.x+=nx*deep*wb;B.z+=nz*deep*wb;
+  if(!deep)continue;/* zarba ulushi: o'yinchi botdan kam suriladi; onlaynda har kim o'z yarmini oladi */
+  const wa=A.remote?0:B.remote?(A===me?.5:1):0.5,wb=B.remote?0:A.remote?(B===me?.5:1):1-wa;A.x-=nx*deep*wa;A.z-=nz*deep*wa;B.x+=nx*deep*wb;B.z+=nz*deep*wb;
   const va=toWorld(A),vb=toWorld(B),rv=(vb[0]-va[0])*nx+(vb[1]-va[1])*nz;
-  if(rv<0){const j=-rv*1.15;if(!A.remote)fromWorld(A,va[0]-nx*j*wa,va[1]-nz*j*wa);if(!B.remote)fromWorld(B,vb[0]+nx*j*wb,vb[1]+nz*j*wb);
+  if(rv<0){const j=-rv*1.15;if(!A.remote)fromWorld(A,va[0]-nx*j*wa,va[1]-nz*j*wa);if(!B.remote)fromWorld(B,vb[0]+nx*j*wb,vb[1]+nz*j*wb);if(!A.remote)A.lat*=.4;if(!B.remote)B.lat*=.4;
    if(-rv>3){const imp=-rv,x=(A.x+B.x)/2,z=(A.z+B.z)/2;for(const c of[A,B]){c.dmg=Math.min(1,(c.dmg||0)+imp*.007);if(c!==me)dent(c,imp,x,z)}if(A===me||B===me)crash(me,imp,x,z)}}}
  for(const c of cars){const g=groundH(c,c.o);
   if(!window.__NAV){c.y+=(g-c.y)*Math.min(dt*12,1);continue}
