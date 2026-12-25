@@ -1563,7 +1563,7 @@ function step_(dt){
  $('skip').style.display=me.end!=null&&!window.__skip&&cars.some(c=>!c.hidden&&c.end==null)?'block':'none';
  const auto=me.end!=null,inp=racing&&!auto&&!omenu,K=inp?keys:{};
  let st=(K.ArrowLeft?1:0)-(K.ArrowRight?1:0);if(PAD.on&&inp)st=clamp(st-PAD.st,-1,1);if(gyro.on&&inp)st=clamp(st+gyro.v,-1,1);if(tui&&CTRL=='wheel'&&inp)st=clamp(st-WH.ang/1.25,-1,1);if(window.__RUL!=null&&inp)st=clamp(st+window.__RUL,-1,1);
- me.steer+=(st-me.steer)*Math.min(dt*(window.__NAV&&st?22-6*Math.min(Math.abs(me.v)/35,1):28),1);
+ me.steer+=(st-me.steer)*(window.__RUL!=null&&inp?1:Math.min(dt*(window.__NAV&&st?22-6*Math.min(Math.abs(me.v)/35,1):28),1));
  const dr=false,th=me.dmg<1&&(K.ArrowUp||(AUTO&&inp&&!K.ArrowDown&&me.v<VP[me.m.k][(me.i+2)%N]*1.02))?1:0,br=(K.ArrowDown||(AUTO&&inp&&!K.ArrowUp&&me.v>VP[me.m.k][(me.i+2)%N]*1.05))?1:0;
  const pitHold=fuelStep(dt,racing,K,auto);
  let slipAmt=0;
