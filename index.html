@@ -6008,5 +6008,12 @@ b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'
   setTimeout(()=>ch.send({type:'broadcast',event:'answer',payload:p.localDescription}),900)});
  let hi=false;ch.subscribe(x=>{if(x=='SUBSCRIBED'&&!hi){hi=true;ch.send({type:'broadcast',event:'hello',payload:{}})}})};
  let was=null;try{was=sessionStorage.getItem('qbp_rul')}catch(e){}if(was){b.onclick();w.style.display='none'}})();</script>
+<script>/* apparat tezlatish o'chiq bo'lsa, qanday yoqishni ko'rsatadi */addEventListener('load',()=>{try{
+const g=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});let soft=!g;
+if(g){const x=g.getExtension('WEBGL_debug_renderer_info');soft=!!x&&/swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(x.UNMASKED_RENDERER_WEBGL));const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext()}
+if(!soft)return;const d=document.createElement('div');
+d.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:100000;width:min(92vw,520px);background:#201400;border:2px solid #ffb02e;border-radius:12px;padding:12px;color:#fff;font:15px/1.45 system-ui';
+d.innerHTML='<b>\u26a0\ufe0f Videokarta ishlatilmayapti, o\u2018yin qotishi mumkin.</b><br>Chrome: manzil qatoriga <b>chrome://settings/system</b> yozing (Edge: <b>edge://settings/system</b>), grafik yoki apparat tezlatishni yoqing va brauzerni qayta oching.<br><button style="margin-top:8px;padding:6px 16px">Tushundim</button>';
+d.querySelector('button').onclick=()=>d.remove();document.body.append(d)}catch(e){}});</script>
 </body>
 </html>
