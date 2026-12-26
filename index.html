@@ -138,7 +138,7 @@ body.menu #whl{display:none!important}
 @media (prefers-reduced-motion:reduce){#splash img{animation:spf .6s ease-out}#spt{animation:none}}
 </style>
 <div id="splash"><img alt="" fetchpriority="high" src="https://szldiqalrrnaaxvakteh.supabase.co/storage/v1/object/public/poyga-modellar/mp-splash.webp"><div id="spt"><b>Milliy poyga</b></div><div id="spb"><i></i></div><div id="sph">Ekranga bosing — o'tkazib yuborish</div></div>
-<script>/* yengil grafika: soya, daraxt, bulut yo'q, piksel ko'p. Eski holat: manzil oxiriga #lite=0 */window.__LITE=true;/* grafika tanlovi */(function(){let g="auto",d=false;try{g=localStorage.getItem("gfxRes")||"auto";d=localStorage.getItem("gfxFull")=="1";if(g!="auto"&&localStorage.getItem("gfxTry")=="1"){g="auto";localStorage.setItem("gfxRes",g);window.__gfxFail=1}localStorage.removeItem("gfxTry");if(g!="auto")localStorage.setItem("gfxTry","1")}catch(e){}window.__GFX=g;})();</script>
+<script>/* yengil grafika: soya, daraxt, bulut yo'q, piksel ko'p. Eski holat: manzil oxiriga #lite=0 */window.__LITE=!/[#&]lite=0/.test(location.hash);/* grafika tanlovi */(function(){let g="auto",d=false;try{g=localStorage.getItem("gfxRes")||"auto";d=localStorage.getItem("gfxFull")=="1";if(g!="auto"&&localStorage.getItem("gfxTry")=="1"){g="auto";localStorage.setItem("gfxRes",g);window.__gfxFail=1}localStorage.removeItem("gfxTry");if(g!="auto")localStorage.setItem("gfxTry","1")}catch(e){}window.__GFX=g;if(d)window.__LITE=false})();</script>
 <script>
 (function(){
  var el=document.getElementById('splash'),seen=false;
@@ -1660,9 +1660,8 @@ function step_(dt){
  solStep(me);
  for(let it=0;it<3;it++)for(let a=0;a<cars.length;a++)for(let b=a+1;b<cars.length;b++){const A=cars[a],B=cars[b];
   if(A.hidden||B.hidden||(A.remote&&B.remote)||Math.abs(A.y-B.y)>1.4||Math.hypot(B.x-A.x,B.z-A.z)>7)continue;
-  if((A.remote||B.remote)&&(time<5||A.stale||B.stale))continue;
-  let[deep,nx,nz]=obb(A,B);
-  if(!deep)continue;deep=Math.min(deep,.12);const wa=A.remote?0:B.remote?1:.5,wb=1-wa;A.x-=nx*deep*wa;A.z-=nz*deep*wa;B.x+=nx*deep*wb;B.z+=nz*deep*wb;
+  const[deep,nx,nz]=obb(A,B);
+  if(!deep)continue;const wa=A.remote?0:B.remote?1:.5,wb=1-wa;A.x-=nx*deep*wa;A.z-=nz*deep*wa;B.x+=nx*deep*wb;B.z+=nz*deep*wb;
   const va=toWorld(A),vb=toWorld(B),rv=(vb[0]-va[0])*nx+(vb[1]-va[1])*nz;
   if(rv<0){const j=-rv*1.15;if(!A.remote)fromWorld(A,va[0]-nx*j*wa,va[1]-nz*j*wa);if(!B.remote)fromWorld(B,vb[0]+nx*j*wb,vb[1]+nz*j*wb);
    if(-rv>3){const imp=-rv,x=(A.x+B.x)/2,z=(A.z+B.z)/2;for(const c of[A,B]){c.dmg=Math.min(1,(c.dmg||0)+imp*.007);if(c!==me)dent(c,imp,x,z)}if(A===me||B===me)crash(me,imp,x,z)}}}
@@ -1733,7 +1732,7 @@ function draw(pr,vp,lm,pass){PR=pr;PASS=pass;gl.useProgram(pr.p);gl.uniform1f(pr
   if(near_){const cull=gl.isEnabled(gl.CULL_FACE);gl.disable(gl.CULL_FACE);for(const g of q.ins){if(g.extra&&!pass)continue;gl.bindVertexArray(g.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,g.n,g.count)}if(cull)gl.enable(gl.CULL_FACE)}}
  if(pass&&mk.n&&!BGR){gl.uniformMatrix4fv(pr.u('m'),false,ID);gl.bindVertexArray(mk.vao);gl.drawArrays(gl.TRIANGLES,0,mk.n*(window.__NAV?30:6))}
  if(!pass)for(const c of cars){if((SHOW&&c!==me)||c.hidden)continue;const d=Math.hypot(c.x-FCV.x,c.z-FCV.z);if(d>70)continue;dcar(c,bodyM(c),0,0,c!==FCV&&d>LODD)}}
-function fxDraw(vp,eye){const W=innerWidth,H=innerHeight,dp=Math.min(devicePixelRatio||1,1);if(fxc.width!=(W*dp|0)||fxc.height!=(H*dp|0)){fxc.width=W*dp;fxc.height=H*dp}
+function fxDraw(vp,eye){const W=innerWidth,H=innerHeight,dp=Math.min(devicePixelRatio||1,1.5);if(fxc.width!=(W*dp|0)||fxc.height!=(H*dp|0)){fxc.width=W*dp;fxc.height=H*dp}
  fg.setTransform(dp,0,0,dp,0,0);fg.clearRect(0,0,W,H);const sp=Math.min(me.v/60,1),R=Math.hypot(W,H)/2,cx=W/2,cy=H/2;
  if(sp>.35){const g=fg.createRadialGradient(cx,cy,R*.45,cx,cy,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(10,0,0,${.45*sp*sp})`);fg.fillStyle=g;fg.fillRect(0,0,W,H);}
  if(LINE&&me.end==null&&!me.ko&&go.style.display=='none'){let pp=null;
@@ -1775,18 +1774,18 @@ function gfxUI(){
   const st=document.createElement('style');st.textContent='.gfxsel,.gfxfull{pointer-events:auto;cursor:pointer;font:700 15px system-ui,sans-serif;color:#fff;background:#10131ce6;border:1px solid #fff5;border-radius:10px;padding:9px 12px}#gfxbar{position:fixed;left:12px;top:64px;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:flex-start}body:not(.menu) #gfxbar,body.walk #gfxbar{display:none}#pz{z-index:30!important;pointer-events:auto!important}#cf{z-index:31!important}';document.head.append(st);
   const full=()=>{const b=document.createElement('button');b.className='gfxfull';b.tabIndex=-1;b.textContent='Soya, daraxt, bulut: '+(window.__LITE?'o\u2018chiq':'yoniq');
     b.onclick=e=>{e.stopPropagation();gfxStore('gfxFull',window.__LITE?'1':'0');gfxStore('gfxTry');location.reload()};b.addEventListener('pointerdown',e=>e.stopPropagation());return b};
-  const bar=document.createElement('div');bar.id='gfxbar';bar.append(gfxSelect());document.body.append(bar);
+  const bar=document.createElement('div');bar.id='gfxbar';bar.append(gfxSelect(),full());document.body.append(bar);
   document.querySelector('#pz .row').append(gfxSelect());
   cv.addEventListener('webglcontextlost',()=>{if(window.__GFX!='auto'){gfxSet('auto');setTimeout(()=>location.reload(),500)}});
   if(window.__gfxFail)setTimeout(()=>toast('Oldingi grafika og\u2018irlik qildi: Avto ga qaytarildi',3500),1500)}
 function AAS(){
- const base=Math.min(Math.max(devicePixelRatio||1,1),matchMedia('(pointer:coarse)').matches?1.2:window.__TUR?2:1.5);
+ const base=Math.min(Math.max(devicePixelRatio||1,1),window.__TUR&&!matchMedia('(pointer:coarse)').matches?2:1.5);
  if(BGR)return base;
  const gp=GFXP[window.__GFX];
  if(gp){gfxWatch();const m=Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0]),W=Math.max(innerWidth,1),H=Math.max(innerHeight,1);return __PF.px||Math.min(Math.sqrt(gp[1]*gp[2]/(W*H)),m/W,m/H)}
  const now=performance.now(),dt=now-aaT;aaT=now;
  if(dt>0&&dt<250){aaS+=dt;if(++aaN>=20){const av=aaS/aaN,PF=__PF,fl=PF.autoSh?.45:.6;
-   if(window.__LITE){if(av>19.5)AAK=Math.max(.55,AAK*(av>30?.8:.9));else if(av<17.5)AAK=Math.min(1,AAK*1.05)}
+   if(window.__LITE){if(av>19.5)AAK=Math.max(.7,AAK*.92);else if(av<17.5)AAK=Math.min(1,AAK*1.05)}
    else if(av>21){if(AAK>fl+.001)AAK=Math.max(fl,AAK*(av>40?.8:.9));else if(av>26&&!PF.nosh&&!PF.autoSh&&!PF.noAuto&&(PF.slow=(PF.slow|0)+1)>=3){PF.autoSh=1;PF.slow=0}}
    else{PF.slow=0;if(!window.__LITE&&av<12.5&&AAK<AAMAX)AAK=Math.min(AAMAX,AAK*1.08)}
    aaS=0;aaN=0}}
@@ -3275,7 +3274,7 @@ for(let z=-1300;z<ZS;z+=10)W.box(XS,(SY+.12)/2,z+5,1.4,.12-SY,10,[.66,.58,.45],1
 for(let x=XW;x<XS;x+=10)W.box(x+5,(SY+.12)/2,ZS,10,.12-SY,1.4,[.66,.58,.45],11);for(let z=ZS;z<ZP;z+=10)W.box(XW,(SY+.12)/2,z+5,1.4,.12-SY,10,[.66,.58,.45],11);for(let x=-2300;x<XW;x+=10)W.box(x+5,(SY+.12)/2,ZP,10,.12-SY,1.4,[.66,.58,.45],11);flat(-2300,XW,ZS,ZP,-.06,[.36,.35,.34],11);
 const person=()=>{};
 const SH=[[.8,.06,.05],[.06,.2,.65],[.92,.92,.9],[.95,.75,.04],[.05,.4,.18],[.9,.38,.03]];
-const palm=(x,z,ht)=>{return;W.box(x,ht/2,z,.3,ht,.3,[.34,.24,.14],11);
+const palm=(x,z,ht)=>{W.box(x,ht/2,z,.3,ht,.3,[.34,.24,.14],11);
  for(let k=0;k<8;k++){const an=k/8*6.283+R()*.4,c=Math.cos(an),s=Math.sin(an),L=2.4+R(),g=[.06,.28+R()*.12,.07],A=[x,ht,z],M=[x+c*L*.6,ht+.7,z+s*L*.6],E=[x+c*L*1.15,ht-.6,z+s*L*1.15],
   P=[M[0]-s*.55,M[1]-.15,M[2]+c*.55],Q=[M[0]+s*.55,M[1]-.15,M[2]-c*.55];W.tri(A,P,M,g,6);W.tri(A,M,Q,g,6);W.tri(M,P,E,g,6);W.tri(M,E,Q,g,6)}};
 /* naberejnaya: palmalar, chiroqlar, sayr qilayotgan odamlar */
@@ -3628,7 +3627,7 @@ window.SIM=(()=>{
  function lights(n){
   if(!lamps){lamps=document.createElement('div');lamps.style.cssText='position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9000;display:none;gap:10px;padding:10px 14px;border-radius:12px;background:#000d;pointer-events:none';
    for(let i=0;i<5;i++){const d=document.createElement('i');d.style.cssText='width:30px;height:30px;border-radius:50%;background:#300';lamps.append(d)}document.body.append(lamps)}
-  lamps.style.display=n?'flex':'none';[...lamps.children].forEach((d,i)=>{const g=n<0,k=g?'#19e04b':'#ff1e12',a=g||i<n;d.style.background=a?k:'#300';d.style.boxShadow=a?'0 0 16px '+k:'none'})}
+  lamps.style.display=n?'flex':'none';[...lamps.children].forEach((d,i)=>{d.style.background=i<n?'#ff1e12':'#300';d.style.boxShadow=i<n?'0 0 16px #ff1e12':'none'})}
  (function loop(){try{if(lamps&&performance.now()-seen>300)lights(0)}catch(e){}requestAnimationFrame(loop)})();
  return{
   set(tc,abs,bb){O.tc=tc?1:0;O.abs=abs?1:0;O.bb=bb|0},
@@ -3636,7 +3635,7 @@ window.SIM=(()=>{
   car(me,th,br,keys,count,dt){
    seen=performance.now();const r={...N0};
    const amt=k=>k>0&&k<1?k:1,gas=amt(keys.ArrowUp),bk=amt(keys.ArrowDown),v=Math.abs(me.v);
-   {const L=window.ONL&&window.ONL.on?4.5:3;lights(count>0&&count<=L?Math.min(5,Math.floor((L-count)/(L/5))+1):count<=0&&count>-1?-1:0)}
+   lights(count>0&&count<=3?Math.min(5,Math.floor((3-count)/.6)+1):0);
    if(count>0){held=count<=.6&&!!keys.ArrowUp;pen=0;warned=false}
    else{if(held){held=false;pen=1.5;toast('🚦 Erta qo\'zg\'aldingiz! 1,5 soniya jarima',2200)}
     if(pen>0){pen-=dt;r.drive=0}}
@@ -4083,7 +4082,7 @@ const SB_URL='https://szldiqalrrnaaxvakteh.supabase.co',SB_KEY='sb_publishable_w
 const ORIG=START.map(c=>({x:c.x,z:c.z,h:c.h,i:c.i,s:c.s,off:c.off,base:c.base}));
 const ONL=(()=>{
  const myId=Math.random().toString(36).slice(2,10);
- let sb=null,ch=null,room='',peers=[],byId={},joined=false,joinT=0,ready=false,racing=false,lastSend=0,lastRelay=0;
+ let sb=null,ch=null,room='',peers=[],byId={},joined=false,joinT=0,ready=false,racing=false,lastSend=0;
  const GS=MODE=='onl'?(+Q.get('gs')||0):0,GROOM=Q.get('room')||'';let GM=null,ranOnce=false,startedSent=false;
  const o={on:false};
  const st=(t,err)=>{const e=$('onst');e.textContent=t||'';e.style.color=err?'#ff8a7a':'#9fe3a1'};
@@ -4121,10 +4120,9 @@ const ONL=(()=>{
   st('Ulanmoqda…');$('onc').disabled=$('onnew').disabled=true;
   try{
    sb=sb||supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:20}}});
-   ch=sb.channel('qbp:'+window.__CAT+':'+room,{config:{broadcast:{self:false,ack:false},presence:{key:myId}}});
+   ch=sb.channel('qbp:'+window.__CAT+':'+room,{config:{broadcast:{self:true,ack:false},presence:{key:myId}}});
    ch.on('presence',{event:'sync'},sync)
-    .on('broadcast',{event:'start'},m=>onStart(m.payload))
-    .on('broadcast',{event:'rtc'},m=>onRtc(m.payload))
+    .on('broadcast',{event:'start'},m=>{if(GS){if(ranOnce)return;ranOnce=true}begin(m.payload)})
     .on('broadcast',{event:'s'},m=>onState(m.payload))
     .on('broadcast',{event:'ping'},m=>onPing(m.payload))
     .on('broadcast',{event:'pong'},m=>onPong(m.payload))
@@ -4136,7 +4134,7 @@ const ONL=(()=>{
  }
  function leave(keepMsg){
   try{if(ch&&sb)sb.removeChannel(ch)}catch(e){}
-  for(const id in rtc)drop(id);ch=null;joined=false;peers=[];byId={};racing=false;o.on=false;ready=false;
+  ch=null;joined=false;peers=[];byId={};racing=false;o.on=false;ready=false;
   START.forEach((c,k)=>Object.assign(c,ORIG[k],{remote:false,hidden:false,name:undefined,tint:k?null:c.tint}));
   applySel();restart();started=false;go.style.display='flex';
   $('onc').disabled=$('onnew').disabled=false;$('ono').textContent='✔ Tayyorman';if(!keepMsg)st('');lobby();
@@ -4145,37 +4143,11 @@ const ONL=(()=>{
  /* start sinxroni: har bir o'yinchi boshqalarning soati bilan farqini o'lchaydi (eng tez javob bo'yicha) */
  let clk={};
  const say=(event,payload)=>{if(ch&&joined)ch.send({type:'broadcast',event,payload}).catch(()=>{})};
- let pingT=0;setInterval(()=>{const n=Math.max(2,peers.length);if(racing||n<2||Date.now()-pingT<Math.max(1000,n*n*125))return;pingT=Date.now();say('ping',{from:myId,t0:pingT})},500);
- function onStart(p){if(GS){if(ranOnce)return;ranOnce=true}begin(p)}
- function start_(laps){const p={laps,from:myId,at:Date.now()+6000,list:peers.slice(0,6).map(p=>({id:p.id,name:p.name,m:p.m,c:p.c}))};say('start',p);onStart(p)}
- /* P2P (WebRTC): joylashuv to'g'ridan-to'g'ri boradi, Supabase faqat ulanish va zaxira uchun */
- const rtc={},isOpen=id=>!!(rtc[id]&&rtc[id].dc&&rtc[id].dc.readyState=='open');
- const drop=id=>{const x=rtc[id];if(!x)return;delete rtc[id];try{x.pc.close()}catch(e){}};
- function link(id){
-  drop(id);const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}),x=rtc[id]={pc,t:Date.now()};
-  x.use=d=>{x.dc=d;d.onmessage=m=>{try{onState(JSON.parse(m.data),true)}catch(e){}}};
-  pc.ondatachannel=e=>x.use(e.channel);return x}
- async function sendSdp(id,x){
-  await x.pc.setLocalDescription(await(x.pc.localDescription?null:x.pc.signalingState=='have-remote-offer'?x.pc.createAnswer():x.pc.createOffer()));
-  await new Promise(ok=>{if(x.pc.iceGatheringState=='complete')return ok();x.pc.addEventListener('icegatheringstatechange',()=>{if(x.pc.iceGatheringState=='complete')ok()});setTimeout(ok,1500)});
-  if(rtc[id]===x)say('rtc',{to:id,from:myId,sdp:x.pc.localDescription})}
- async function onRtc(p){
-  if(p.to!=myId||!window.RTCPeerConnection)return;
-  try{
-   if(p.sdp.type=='offer'){const x=link(p.from);await x.pc.setRemoteDescription(p.sdp);await sendSdp(p.from,x)}
-   else{const x=rtc[p.from];if(x&&x.pc.signalingState=='have-local-offer')await x.pc.setRemoteDescription(p.sdp)}
-  }catch(e){console.warn('rtc',e)}}
- function mesh(){
-  if(!joined||!window.RTCPeerConnection)return;
-  for(const id in rtc)if(!peers.some(p=>p.id==id))drop(id);
-  for(const{id}of peers){if(id==myId||myId>id||isOpen(id))continue;const x=rtc[id];
-   if(x&&Date.now()-x.t<12000&&x.pc.connectionState!='failed')continue;
-   const n=link(id);n.use(n.pc.createDataChannel('s',{ordered:false,maxRetransmits:0}));sendSdp(id,n).catch(e=>console.warn('rtc',e))}}
- setInterval(mesh,3000);
+ setInterval(()=>{if(!racing)say('ping',{from:myId,t0:Date.now()})},1000);
  function onPing(p){if(p.from!=myId)say('pong',{to:p.from,from:myId,t0:p.t0,t1:Date.now()})}
  function onPong(p){if(p.to!=myId)return;const now=Date.now(),rtt=now-p.t0,c=clk[p.from];if(!c||rtt<c.rtt)clk[p.from]={rtt,off:p.t1-(p.t0+now)/2}}
  /* startgacha qolgan vaqt (ms); farq hali o'lchanmagan bo'lsa, xabar kelgan paytdan 6 s */
- function goIn(p){if(p.from==myId)return p.at-Date.now();const c=clk[p.from];return 6000-(c?Math.min(c.rtt/2,1500):150)}
+ function goIn(p){if(p.from==myId)return p.at-Date.now();const c=clk[p.from];return c&&p.at?Math.max(0,p.at-c.off-Date.now()):6000}
  function begin(p){
   if(!p||!p.list)return;
   const L=p.list,idx=L.findIndex(x=>x.id==myId);
@@ -4192,19 +4164,15 @@ const ONL=(()=>{
   MC=cars.map((c,i)=>i==0?'#ff7a2a':c.m.dot);
   $('onm').style.display='none';go.style.display='none';$('end').style.display='none';cv.focus();
  }
- function onState(p,direct){if(!p||p.id==myId)return;const c=byId[p.id];if(!c||(c.rt&&p.n<=c.rt.n))return;p.t=performance.now();p.direct=direct;const d=p.t-p.n;c.tof=c.rt?Math.min(c.tof+2,d):d;p.late=Math.min(d-c.tof,600)/1000;c.rt=p}
+ function onState(p){if(!p||p.id==myId)return;const c=byId[p.id];if(!c)return;p.t=performance.now();c.rt=p}
  function tick(dt){
   if(!o.on)return;
   const now=performance.now();
-  if(ch&&joined&&now-lastSend>=66){lastSend=now;const w=toWorld(me);
-   const S={n:Math.round(now),id:myId,x:r2(me.x),z:r2(me.z),h:r2(me.h),d:r2(me.drift),v:r2(me.v),wx:r2(w[0]),wz:r2(w[1]),st:r2(me.steer),br:r2(me.brk),p:r2(me.pitch),r:r2(me.roll),e:me.end,dm:r2(me.dmg),o:me.ko||''};
-   const D=JSON.stringify(S);let relay=false;
-   for(const{id}of peers){if(id==myId)continue;if(isOpen(id))try{rtc[id].dc.send(D)}catch(e){relay=true}else relay=true}
-   /* zaxira: hammasi bo'lib taxminan 70 xabar/s dan oshmaydi */
-   if(relay&&now-lastRelay>=Math.max(100,peers.length*peers.length*1000/70)){lastRelay=now;say('s',S)}}
+  if(ch&&joined&&now-lastSend>=70){lastSend=now;const w=toWorld(me);
+   ch.send({type:'broadcast',event:'s',payload:{id:myId,x:r2(me.x),z:r2(me.z),h:r2(me.h),d:r2(me.drift),v:r2(me.v),wx:r2(w[0]),wz:r2(w[1]),st:r2(me.steer),br:r2(me.brk),p:r2(me.pitch),r:r2(me.roll),e:me.end,dm:r2(me.dmg),o:me.ko||''}}).catch(()=>{})}
   for(const id in byId){const c=byId[id],r=c.rt;if(c.hidden||!r)continue;
-   const lat=r.direct?.05:clk[id]?Math.min(clk[id].rtt/2000,.25):.1,age=Math.min((now-r.t)/1000+lat+r.late,.9),k=Math.min(dt*10,1),go_=now-r.t<700?dt:0,far=Math.hypot(r.x+r.wx*age-c.x,r.z+r.wz*age-c.z)>25,e=far?1:Math.min(dt*5,1);if(!far){c.x+=r.wx*go_;c.z+=r.wz*go_}c.stale=now-r.t>700;
-   c.x+=(r.x+r.wx*age-c.x)*e;c.z+=(r.z+r.wz*age-c.z)*e;
+   const age=Math.min((now-r.t)/1000,.3),k=Math.min(dt*10,1);
+   c.x+=(r.x+r.wx*age-c.x)*k;c.z+=(r.z+r.wz*age-c.z)*k;
    let dh=r.h-c.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));c.h+=dh*k;
    c.drift+=(r.d-c.drift)*k;c.steer+=(r.st-c.steer)*k;c.brk+=(r.br-c.brk)*k;c.pitch+=(r.p-c.pitch)*k;c.roll+=(r.r-c.roll)*k;
    c.v=r.v;c.dmg=r.dm;c.ko=r.o||'';c.spin+=r.v*dt/c.m.rr;
@@ -4229,7 +4197,7 @@ const ONL=(()=>{
  $('onnew').onclick=()=>{$('onr').value='';connect()};
  $('onq').onclick=()=>leave();
  $('ono').onclick=()=>{ready=!ready;$('ono').textContent=ready?'✔ Tayyor (bekor qilish)':'✔ Tayyorman';gest();pres()};
- $('ons').onclick=()=>{gest();start_(CHS?3:lapPick)};
+ $('ons').onclick=()=>{gest();ch.send({type:'broadcast',event:'start',payload:{laps:CHS?3:lapPick,from:myId,at:Date.now()+6000,list:peers.slice(0,6).map(p=>({id:p.id,name:p.name,m:p.m,c:p.c}))}})};
  $('again').onclick=()=>{if(o.on){$('end').style.display='none';$('onm').style.display='flex';lobby()}else restart()};
  const _pk=pickCar,_pc=pickCol;pickCar=i=>{_pk(i);pres()};pickCol=i=>{_pc(i);pres()};
  addEventListener('pagehide',()=>{try{sb&&sb.removeAllChannels()}catch(e){}});
@@ -4255,7 +4223,7 @@ const ONL=(()=>{
    if(!joined||!ch||racing||startedSent||Date.now()<GS)return;
    if(!(peers[0]&&peers[0].id==myId))return;
    startedSent=true;
-   start_();
+   ch.send({type:'broadcast',event:'start',payload:{from:myId,at:Date.now()+6000,list:peers.slice(0,6).map(p=>({id:p.id,name:p.name,m:p.m,c:p.c}))}}).catch(()=>{});
   },500);
  }
  return Object.assign(o,{tick,tags,begin,onState,myId,leave});
@@ -6008,12 +5976,5 @@ b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'
   setTimeout(()=>ch.send({type:'broadcast',event:'answer',payload:p.localDescription}),900)});
  let hi=false;ch.subscribe(x=>{if(x=='SUBSCRIBED'&&!hi){hi=true;ch.send({type:'broadcast',event:'hello',payload:{}})}})};
  let was=null;try{was=sessionStorage.getItem('qbp_rul')}catch(e){}if(was){b.onclick();w.style.display='none'}})();</script>
-<script>/* apparat tezlatish o'chiq bo'lsa, qanday yoqishni ko'rsatadi */addEventListener('load',()=>{try{
-const g=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});let soft=!g;
-if(g){const x=g.getExtension('WEBGL_debug_renderer_info');soft=!!x&&/swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(x.UNMASKED_RENDERER_WEBGL));const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext()}
-if(!soft)return;const d=document.createElement('div');
-d.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:100000;width:min(92vw,520px);background:#201400;border:2px solid #ffb02e;border-radius:12px;padding:12px;color:#fff;font:15px/1.45 system-ui';
-d.innerHTML='<b>\u26a0\ufe0f Videokarta ishlatilmayapti, o\u2018yin qotishi mumkin.</b><br>Chrome: manzil qatoriga <b>chrome://settings/system</b> yozing (Edge: <b>edge://settings/system</b>), grafik yoki apparat tezlatishni yoqing va brauzerni qayta oching.<br><button style="margin-top:8px;padding:6px 16px">Tushundim</button>';
-d.querySelector('button').onclick=()=>d.remove();document.body.append(d)}catch(e){}});</script>
 </body>
 </html>
