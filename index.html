@@ -1559,6 +1559,8 @@ function step_(dt){
   if(count<=0&&lastBeep>0){lastBeep=0;AU.beep(1040,.6)}}
  else{const nn=Math.ceil(count);if(count>0&&nn<lastBeep){lastBeep=nn;AU.beep(520,.18)}if(count<=0&&lastBeep>0){lastBeep=0;AU.beep(1040,.6)}}
  const racing=count<=0;if(racing)time+=dt;
+ /* start oldidan har bir mashina o'z start katagida turadi (pit yo'lagida qolib ketmasin) */
+ if(!racing&&!onlOn())cars.forEach((c,i)=>{const S=START[i];c.x=S.x;c.z=S.z;c.h=S.h;c.i=S.i;c.s=S.s;c.off=S.off;c.lat=0;c.v=0;c.drift=0});
  for(const c of cars)if(c.dmg>=1&&c.end==null&&!c.remote){c.v*=Math.max(0,1-1.8*dt);if(c===me){me.dead=(me.dead||0)+dt;const E=$('end');if(!onlOn()&&me.dead>2.5&&E.style.display=='none'){$('res').textContent='💥 Mashina ishdan chiqdi';$('vid').style.display='none';E.classList.remove('st1','st2','st3','st4');E.classList.add('sk','dead');E.style.display='flex'}}}
  $('skip').style.display=!onlOn()&&me.end!=null&&!window.__skip&&cars.some(c=>!c.hidden&&c.end==null)?'block':'none';
  const auto=me.end!=null,inp=racing&&!auto&&!omenu,K=inp?keys:{};
@@ -5936,24 +5938,43 @@ let ch,pc,sb;const off=()=>{SIM.set(1,1,0);window.__RUL=null;const k=window.__g&
 b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'none';return}
  let code=null;try{code=sessionStorage.getItem('qbp_rul')}catch(e){}
  code=code||String(Math.floor(1000+Math.random()*9000));try{sessionStorage.setItem('qbp_rul',code)}catch(e){}
- const u=new URL('rul.html?v=5#'+code,location.href).href,q=qrcode(0,'M');q.addData(u);q.make();
+ const u=new URL('rul.html?v=7#'+code,location.href).href,q=qrcode(0,'M');q.addData(u);q.make();
  w.innerHTML=q.createImgTag(5,8)+'<div>Kod: <b style="font-size:24px">'+code+'</b></div><div id="ruls">Telefon kutilmoqda…</div>';w.style.display='block';
  const say=t=>document.getElementById('ruls').textContent=t;
  sb=supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');ch=sb.channel('rul:'+code);
  let lp=null,lm=null,pt=0,last=0,dopen=false,ht=0;
- const info=()=>{const f=document.getElementById('fuel'),c=window.__g&&__g.me;return JSON.stringify([f&&f.style.display!='none'?f.textContent.replace('Probel','PIT tugmasi'):'',c?Math.round(Math.abs(c.v)*3.6):0,c?(c.rvm?'R':(c.gear||0)+1):'N',c&&c.rpmN||0,c&&c.fuel!=null?c.fuel:1,c&&c.dmg||0])};
- const apply=([st,g,br,pn,mn,tc,abs,bb])=>{if(tc!=null)SIM.set(tc,abs,bb);if(mn!=null){if(lm===null||mn<lm)lm=mn;else if(mn>lm){if((mn-lm)%2)window.__noMap=!window.__noMap;lm=mn}}const k=window.__g&&__g.keys;window.__RUL=st;if(!k)return;k.ArrowUp=g;k.ArrowDown=br;
+ const info=()=>{const f=document.getElementById('fuel'),c=window.__g&&__g.me;return JSON.stringify([f&&f.style.display!='none'?f.textContent.replace('Probel','PIT tugmasi'):'',c?Math.round(Math.abs(c.v)*3.6):0,c?(c.rvm?'R':(c.gear||0)+1):'N',c&&c.rpmN||0,c&&c.fuel!=null?c.fuel:1,c&&c.dmg||0,menu()?1:0])};
+ let ln=null,cur=null;
+ const $i=i=>document.getElementById(i),seen=e=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!='hidden';
+ const items=r=>[...r.querySelectorAll('button,#startBtn,[role=button]')].filter(e=>seen(e)&&!e.disabled);
+ const menu=()=>{for(const id of['cf','cm','lgm','rtm','chm','onm','pz','end','tsel','wz','go']){const r=$i(id);if(seen(r)&&items(r).length)return r}return null};
+ const mark=e=>{cur&&cur.classList.remove('rulf');cur=e;if(e){e.classList.add('rulf');e.scrollIntoView({block:'nearest',inline:'nearest'})}};
+ const click=id=>{const e=$i(id);e&&e.click()};
+ const move=(l,dx,dy)=>{const mid=e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},a=mid(cur);let best=null,bs=1e9;
+  for(const e of l){const b=mid(e),f=(b[0]-a[0])*dx+(b[1]-a[1])*dy,side=Math.abs((b[0]-a[0])*dy)+Math.abs((b[1]-a[1])*dx),q=f+side*2;if(e!==cur&&f>4&&q<bs){bs=q;best=e}}
+  mark(best||l[(l.indexOf(cur)+(dx+dy>0?1:l.length-1))%l.length])};
+ const cmd=k=>{if(k==7){click('tp');return}if(k==9){click('tc');return}if(k==10){click('tm');return}if(k==11){click('ta');return}
+  if(k==8){if(seen($i('end')))click('again');else if(seen($i('pz')))click('pq');return}
+  const r=menu();if(!r)return;const l=items(r);if(!l.length)return;
+  if(!l.includes(cur)){mark(l.find(e=>e.id=='startBtn')||l[0]);if(k<5)return}
+  if(k==1)move(l,0,-1);else if(k==2)move(l,0,1);else if(k==3)move(l,-1,0);else if(k==4)move(l,1,0);else if(k==5)cur.click();
+  else if(k==6){const b=l.find(e=>/^(cfn|cmx|rtx|chx|tback|gback|pr|endm)$/.test(e.id)||/orqaga|bekor|yopish|✕|×|←/i.test(e.textContent));b&&b.click()}};
+ setInterval(()=>{const r=(dopen||last)&&menu();if(!r){mark(null);return}const l=items(r);if(!l.includes(cur))mark(l.find(e=>e.id=='startBtn')||l[0])},300);
+ const st_=document.createElement('style');st_.textContent='.rulf{outline:4px solid #ffd23f!important;outline-offset:2px;box-shadow:0 0 18px #ffd23f!important}';document.head.append(st_);
+ const apply=([st,g,br,pn,mn,tc,abs,bb,nc,nk])=>{if(nc!=null){if(ln===null||nc<ln)ln=nc;else if(nc>ln){ln=nc;cmd(nk)}}if(tc!=null)SIM.set(tc,abs,bb);if(mn!=null){if(lm===null||mn<lm)lm=mn;else if(mn>lm){if((mn-lm)%2)window.__noMap=!window.__noMap;lm=mn}}const k=window.__g&&__g.keys;window.__RUL=st;if(!k)return;k.ArrowUp=g;k.ArrowDown=br;
   if(pn!=null){if(lp===null)lp=pn;else if(pn>lp){lp=pn;k[' ']=1;clearTimeout(pt);pt=setTimeout(()=>k[' ']=0,150)}}};
  ch.on('broadcast',{event:'d'},({payload})=>{if(dopen||!Array.isArray(payload))return;
   if(!last){say('Ulandi ✅ (internet orqali)');setTimeout(()=>w.style.display='none',1200)}last=Date.now();apply(payload)});
- setInterval(()=>{if(dopen||!last)return;const n=Date.now();if(n-last>1500){last=0;off();say('Uzildi');w.style.display='block';return}
+ setInterval(()=>{if(dopen||!last)return;const n=Date.now();if(n-last>8000){last=0;off();say('Uzildi');w.style.display='block';return}
+  if(n-last>1500)off();
   if(n-ht>=250){ht=n;ch.send({type:'broadcast',event:'h',payload:info()})}},100);
- ch.on('broadcast',{event:'offer'},async({payload})=>{if(pc)pc.close();off();lp=null;lm=null;dopen=false;last=0;const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+ ch.on('broadcast',{event:'offer'},async({payload})=>{if(pc)pc.close();off();lp=null;lm=null;ln=null;dopen=false;last=0;const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
   p.ondatachannel=e=>{const d=e.channel;let iv=0;d.onopen=()=>{dopen=true;say('Ulandi ✅');setTimeout(()=>w.style.display='none',1200);iv=setInterval(()=>{if(d.readyState=='open')d.send(info())},100)};
    d.onmessage=m=>apply(JSON.parse(m.data));d.onclose=()=>{clearInterval(iv);if(p!==pc)return;dopen=false;off();if(!last){say('Uzildi');w.style.display='block'}}};
-  p.onconnectionstatechange=()=>{if(p===pc&&/failed|disconnected/.test(p.connectionState)){dopen=false;off();if(!last){say('Aloqa uzildi, telefonni qayta ulang');w.style.display='block'}}};
+  p.onconnectionstatechange=()=>{if(p===pc&&p.connectionState=='failed'){dopen=false;off();if(!last){say('Aloqa uzildi, telefonni qayta ulang');w.style.display='block'}}};
   await p.setRemoteDescription(payload);await p.setLocalDescription(await p.createAnswer());
-  setTimeout(()=>ch.send({type:'broadcast',event:'answer',payload:p.localDescription}),900)}).subscribe()};
+  setTimeout(()=>ch.send({type:'broadcast',event:'answer',payload:p.localDescription}),900)});
+ let hi=false;ch.subscribe(x=>{if(x=='SUBSCRIBED'&&!hi){hi=true;ch.send({type:'broadcast',event:'hello',payload:{}})}})};
  let was=null;try{was=sessionStorage.getItem('qbp_rul')}catch(e){}if(was){b.onclick();w.style.display='none'}})();</script>
 </body>
 </html>
