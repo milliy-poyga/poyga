@@ -1851,7 +1851,7 @@ function render_(){
  if(SHOW){fov=asp<1?.95:.78;const t0=Math.tan(fov/2),R=Math.max(5,3.4/(t0*asp))*(1+.45*pull*pull),a=me.h+sAng;eye=[me.x+Math.sin(a)*R,me.y+1.5+.8*pull,me.z+Math.cos(a)*R];tg=[me.x,me.y+.2,me.z]}
  else if(camMode==1){eye=[me.x-sx*17,camY+8,me.z-cz*17];tg=[me.x+sx*8,camY+.5,me.z+cz*8]}
  else if(camMode==2){const E=carEye(me.m),KO=carOff(me.m);fov=(asp<1?1.3:1.0)+.26*sp+KO[3];const BM=bodyM(me),TP=(x,y,z)=>[BM[0]*x+BM[4]*y+BM[8]*z+BM[12],BM[1]*x+BM[5]*y+BM[9]*z+BM[13],BM[2]*x+BM[6]*y+BM[10]*z+BM[14]];eye=TP(E[0],E[1],E[2]);lkStep();const lp=LK.pit-Math.atan(Math.tan(.025+KO[4]*.0174533)),lh=20*Math.cos(lp);tg=TP(E[0]+lh*Math.sin(LK.yaw),E[1]+20*Math.sin(lp),E[2]+lh*Math.cos(LK.yaw))}
- else{const cd=8.2+.8*sp;eye=[V.x-sx*cd,camY+2.9+.3*sp,V.z-cz*cd];tg=[V.x+sx*5,camY+1+2.4*lcam,V.z+cz*5];if(PO){eye=[me.x+sx*8.5+cz*4.5,camY+2.6,me.z+cz*8.5-sx*4.5];tg=[me.x,camY+.8,me.z]}}
+ else{const F=SIM.feel(me),cd=8.2+.8*sp+clamp(F.x*.55,-1.3,.9),sl=clamp(F.y*.22,-.8,.8);eye=[V.x-sx*cd-cz*sl,camY+2.9+.3*sp-clamp(F.x*.08,-.25,.1),V.z-cz*cd+sx*sl];tg=[V.x+sx*5,camY+1+2.4*lcam,V.z+cz*5];if(PO){eye=[me.x+sx*8.5+cz*4.5,camY+2.6,me.z+cz*8.5-sx*4.5];tg=[me.x,camY+.8,me.z]}}
  if(!BGR){wkUI();if(WK.on){[eye,tg]=wkStep();fov=.9}}
  const RC=BGR||window.__REP;if(RC&&RC.cam){eye=RC.cam.eye;tg=RC.cam.tg;fov=RC.cam.fov;if(window.__NAV){eye=eye.slice();eye[1]=Math.max(eye[1],QZ.surf(eye[0],eye[2])+1.6);for(let j=1;j<9;j++){const u=j/10,need=QZ.surf(eye[0]+(tg[0]-eye[0])*u,eye[2]+(tg[2]-eye[2])*u)+.6;if(eye[1]*(1-u)+tg[1]*u<need)eye[1]=(need-tg[1]*u)/(1-u)}}}
   for(let k=0;k<3;k++)eye[k]+=RC||XRV?0:(Math.random()-.5)*(camMode==2?shake*.03:sh);
@@ -3627,7 +3627,20 @@ window.SIM=(()=>{
    for(let i=0;i<5;i++){const d=document.createElement('i');d.style.cssText='width:30px;height:30px;border-radius:50%;background:#300';lamps.append(d)}document.body.append(lamps)}
   lamps.style.display=n?'flex':'none';[...lamps.children].forEach((d,i)=>{d.style.background=i<n?'#ff1e12':'#300';d.style.boxShadow=i<n?'0 0 16px #ff1e12':'none'})}
  (function loop(){try{if(lamps&&performance.now()-seen>300)lights(0)}catch(e){}requestAnimationFrame(loop)})();
+ let pv=0,ph=0,pt=0,gx=0,gy=0,fseen=0,gm;
+ function paint(){
+  if(!gm){
+   gm=document.createElement('div');gm.style.cssText='position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:2;pointer-events:none;color:#fff;font:italic 800 18px system-ui,sans-serif;text-shadow:0 1px 4px #000';document.body.append(gm)}
+  const on=performance.now()-fseen<300;gm.style.display=on?'block':'none';if(!on)return;
+  gm.textContent=(Math.hypot(gx,gy)/9.81).toFixed(1)+' G';
+ }
+ (function fl(){try{paint()}catch(e){}requestAnimationFrame(fl)})();
  return{
+  /* kamera uchun: gx bo'ylama, gy yon tezlanish (m/s2, silliqlangan) */
+  feel(me){const t=performance.now(),dt=(t-pt)/1000;fseen=t;
+   if(dt>0&&dt<.2){const c=(v,m)=>Math.max(-m,Math.min(m,v)),k=Math.min(1,dt*6),dh=Math.atan2(Math.sin(me.h-ph),Math.cos(me.h-ph));
+    gx+=(c((me.v-pv)/dt,45)-gx)*k;gy+=(c(me.v*dh/dt,55)-gy)*k}else{gx=gy=0}
+   pt=t;pv=me.v;ph=me.h;return{x:gx/9.81,y:gy/9.81}},
   set(tc,abs,bb){O.tc=tc?1:0;O.abs=abs?1:0;O.bb=bb|0},
   /* har kadrda o'yinchi mashinasi uchun koeffitsientlar */
   car(me,th,br,keys,count,dt){
@@ -3703,13 +3716,15 @@ const PH=(()=>{const RHO=1.225,G=9.81,ETA=.88;
  const brkMax=(s,v)=>s.mu*1.04*(G+(s.fan||0)+s.k*v*v)+s.cd*v*v;
  // drive accel (m/s2) at speed v in gear g with throttle th, plus resistances
  function drive(s,v,g,th){const x=Math.min(1,v/s.vr[g]),pw=Pav(s,v)*pf(s,Math.max(x,.55))*th/(s.m*Math.max(v,1.5)),tr=s.mu*s.dr*1.1*(G+(s.fan||0)+s.k*v*v);
-  return Math.min(pw,tr)}
+  const k=s.a100||1;return Math.min(pw,tr)*(v<27.78?k:v<38?k+(1-k)*(v-27.78)/10.22:1)}
  const resist=(s,v)=>s.cd*v*v+(v>.1?s.crr*(G+s.k*v*v):0);
  function gearFor(s,v,g){if(v>=s.vr[g]*.985&&g<s.gears-1)return g+1;if(g>0&&v<s.vr[g-1]*.7)return g-1;return g}
  const rpmOf=(s,v,g,th)=>{let r=s.red*v/s.vr[g];if(g==0)r=Math.max(r,s.idle+(s.red*.55-s.idle)*th);return Math.max(s.idle,Math.min(s.red*1.01,r))};
  // max steady corner speed for curvature kap
  const vCorner=(s,kap,gr=1)=>{kap=Math.abs(kap);const a=s.mu*gr,d=kap-a*s.k;return d<=1e-6?s.V*1.1:Math.min(s.V*1.1,Math.sqrt(a*(G+(s.fan||0))/d))};
  SPEC.forEach(prep);
+ const t0100=s=>{let v=0,g=0,t=0,cut=0;const dt=1/120;while(v<100/3.6&&t<20){const ng=gearFor(s,v,g);if(ng>g)cut=s.sh;g=ng;v+=(drive(s,v,g,cut>0?0:1)-resist(s,v))*dt;cut-=dt;t+=dt}return t};
+ SPEC.forEach(s=>{if(!s.t100)return;let lo=.4,hi=3;for(let i=0;i<30;i++){s.a100=(lo+hi)/2;if(t0100(s)>s.t100)lo=s.a100;else hi=s.a100}});
  return{latMax,brkMax,drive,resist,gearFor,rpmOf,vCorner,G}})();
 const SP=c=>SPEC[(c&&c.m&&c.m.k!=null)?c.m.k:0];
 const KMX=KAP.map((_,i)=>{let m=0;for(let d=-4;d<=4;d++)m=Math.max(m,Math.abs(KS[(i+d+N)%N]));return m});
