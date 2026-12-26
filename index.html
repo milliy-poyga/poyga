@@ -1481,7 +1481,7 @@ window.__chAgain=()=>{const q=new URLSearchParams(location.hash.slice(1));q.set(
 window.__goRace=pos=>{const q=new URLSearchParams(location.hash.slice(1));q.set('md','race');q.set('gp',pos);q.set('st','go');history.replaceState(null,'','#'+q.toString());location.reload()};
 function buildRes(){if(MODE=='tt')return ttRes();const td='style="padding:1px 8px;text-align:right"',tl='style="padding:1px 8px;text-align:left"';
  const L=lapT.map((t,i)=>`<tr><td ${tl}>${window.__NAV?'Maxsus bo\'lim':i+1+'-aylana'}</td><td ${td}${t==bestLap?' class="bl"':''}>${fmt(t)}</td></tr>`).join('');
- const R=[...cars.filter(c=>!c.hidden)].sort((a,b)=>a.end!=null?(b.end!=null?a.end-b.end:-1):(b.end!=null?1:b.s-a.s)).map((c,i)=>`<tr${c===me?' style="color:#ff9a5a"':''}><td ${tl}>${i+1}. ${c.name||NAMES[cars.indexOf(c)]}</td><td ${td}>${c.end!=null?fmt(c.end):c.ko?c.ko+' chiqdi':window.__NAV?'yo\'lda…':'poygada…'}</td></tr>`).join('');
+ const R=[...cars.filter(c=>!c.hidden)].sort((a,b)=>a.end!=null?(b.end!=null?a.end-b.end:-1):(b.end!=null?1:b.s-a.s)).map((c,i)=>`<tr${c===me?' style="color:#ff9a5a"':''}><td ${tl}>${i+1}. ${c.name||NAMES[cars.indexOf(c)]}<small style="display:block;opacity:.7">${CNAME[c.m.k]||''}</small></td><td ${td}>${c.end!=null?fmt(c.end):c.ko?c.ko+' chiqdi':window.__NAV?'yo\'lda…':'poygada…'}</td></tr>`).join('');
  const S=REC.sec.map((t,i)=>'S'+(i+1)+' '+(t?t.toFixed(2):'—')).join(' · ');
  $('res').innerHTML=`<div style="font-size:20px;line-height:1.35">${window.__NAV&&cars.some(c=>!c.hidden&&c.end==null)?'🏁 Marra! Raqiblar hali yo\'lda':(window.__NAV?place():myP)==1?'🏆 G\'alaba! O\'rningiz: 1/'+cars.filter(c=>!c.hidden).length:'🏁 Marra! O\'rningiz: '+(window.__NAV?place():myP)+'/'+cars.filter(c=>!c.hidden).length}<br>Vaqt: ${fmt(me.end)}${pen?' (jarima +'+pen+' s)':''}${myNR}</div>
  <div style="display:flex;gap:22px;justify-content:center;align-items:flex-start;flex-wrap:wrap;font:600 14px/1.4 system-ui,sans-serif;margin-top:6px"><table style="border-collapse:collapse"><tr><th colspan=2 style="padding:2px 8px">${window.__NAV?'Vaqtingiz':'Aylanalar'}</th></tr>${L}</table><table style="border-collapse:collapse"><tr><th colspan=2 style="padding:2px 8px">Natijalar</th></tr>${R}</table></div>
@@ -3810,12 +3810,14 @@ function onlUI(){
   specEl.back=mk('↻ Xonaga qaytish',()=>$('again').onclick());mk('☰ Chiqish',()=>$('pm').onclick());
   addEventListener('keydown',e=>{if(!me.ko||!onlOn())return;if(e.code=='ArrowLeft'||e.code=='KeyA')watchNext(-1);else if(e.code=='ArrowRight'||e.code=='KeyD')watchNext(1)});
   document.body.append(towerEl,specEl)}
- const on=onlOn()&&go.style.display=='none';towerEl.style.display=on?'block':'none';specEl.style.display=on&&me.ko?'flex':'none';
+ const on=(onlOn()||(MODE!='tt'&&me.end==null&&cars.filter(c=>!c.hidden).length>1))&&go.style.display=='none';towerEl.style.display=on?'block':'none';specEl.style.display=on&&me.ko?'flex':'none';
  if(!on||performance.now()-uiAt<200)return;uiAt=performance.now();
- towerEl.style.top=(92+Math.min(130,innerHeight*.3))+'px';
- towerEl.replaceChildren(...order().map((c,i)=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;padding:0 8px'+(c===me?';background:#e8501e':'')+(c===window.__VIEW?';outline:1px solid #ffd23f':'');
+ 
+ const rank=window.__NAV&&!onlOn()?cars.filter(c=>!c.hidden).sort((a,b)=>{if(a.end!=null||b.end!=null)return(a.end??1e9)-(b.end??1e9);const n=Math.min((a.sp||[]).length,(b.sp||[]).length)-1;return n<0?0:a.sp[n]-b.sp[n]}):order();
+  towerEl.replaceChildren(...rank.map((c,i)=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;padding:0 8px'+(c===me?';background:#e8501e':'')+(c===window.__VIEW?';outline:1px solid #ffd23f':'');
   const st=c.end!=null?'🏁 '+fmt(c.end):c.ko?c.ko:goneC(c)?'uzildi':Math.min(LAPS,Math.max(1,Math.floor((c.s-20)/LLEN)+1))+'-ayl';
-  [i+1+'.',cname(c),st].forEach((t,k)=>{const s=document.createElement('span');s.textContent=t;if(k==1)s.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';r.append(s)});return r}));
+  [i+1+'.',cname(c),st].forEach((t,k)=>{const s=document.createElement('span');s.textContent=t;if(k==1){s.style.cssText='flex:1;min-width:0;overflow:hidden;white-space:nowrap;line-height:1.2';const car=document.createElement('small');car.textContent=CNAME[c.m.k]||'';car.style.cssText='display:block;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:10px;opacity:.8';s.append(car)}r.append(s)});return r}));
+  towerEl.style.top=Math.max(58,Math.min(92+Math.min(130,innerHeight*.3),innerHeight-towerEl.offsetHeight-96))+'px';
  if(me.ko){specEl.nm.textContent=window.__VIEW?'👁 '+cname(window.__VIEW):me.ko+' Siz safdan chiqdingiz';specEl.back.style.display=cars.some(c=>c!==me&&pendingC(c))?'none':''}}
 function onlStep(dt,racing){
  if(!onlOn()){window.__VIEW=null;onlUI();return}
