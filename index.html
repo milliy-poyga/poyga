@@ -1847,11 +1847,11 @@ function render_(){
  gl.enable(gl.DEPTH_TEST);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,null);
  {gl.bindFramebuffer(gl.FRAMEBUFFER,sfb);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);if(!XRV&&!window.__LITE&&!__PF.nosh&&!__PF.autoSh&&!matchMedia('(pointer:coarse)').matches)draw(depth,lm,lm,0)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,XRV&&XR.layer?XR.layer.framebuffer:null);if(!XRV)gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,stex);
- const asp=w/h,sp=Math.min(Math.abs(V.v)/60,1),sx=Math.sin(camH),cz=Math.cos(camH);let fov=(asp<1?1.25:.92)+.2*sp*sp,eye,tg;const sh=shake*.35+sp*sp*.025;
+ const asp=w/h,sp=Math.min(Math.abs(V.v)/60,1),sx=Math.sin(camH),cz=Math.cos(camH);let fov=(asp<1?1.25:.92)+.34*sp,eye,tg;const sh=shake*.35+sp*sp*.025;
  if(SHOW){fov=asp<1?.95:.78;const t0=Math.tan(fov/2),R=Math.max(5,3.4/(t0*asp))*(1+.45*pull*pull),a=me.h+sAng;eye=[me.x+Math.sin(a)*R,me.y+1.5+.8*pull,me.z+Math.cos(a)*R];tg=[me.x,me.y+.2,me.z]}
  else if(camMode==1){eye=[me.x-sx*17,camY+8,me.z-cz*17];tg=[me.x+sx*8,camY+.5,me.z+cz*8]}
- else if(camMode==2){const E=carEye(me.m),KO=carOff(me.m);fov=(asp<1?1.3:1.0)+.12*sp+KO[3];const BM=bodyM(me),TP=(x,y,z)=>[BM[0]*x+BM[4]*y+BM[8]*z+BM[12],BM[1]*x+BM[5]*y+BM[9]*z+BM[13],BM[2]*x+BM[6]*y+BM[10]*z+BM[14]];eye=TP(E[0],E[1],E[2]);lkStep();const lp=LK.pit-Math.atan(Math.tan(.025+KO[4]*.0174533)),lh=20*Math.cos(lp);tg=TP(E[0]+lh*Math.sin(LK.yaw),E[1]+20*Math.sin(lp),E[2]+lh*Math.cos(LK.yaw))}
- else{const cd=9.5+3*sp;eye=[V.x-sx*cd,camY+3.5+.5*sp,V.z-cz*cd];tg=[V.x+sx*5,camY+1+2.4*lcam,V.z+cz*5];if(PO){eye=[me.x+sx*8.5+cz*4.5,camY+2.6,me.z+cz*8.5-sx*4.5];tg=[me.x,camY+.8,me.z]}}
+ else if(camMode==2){const E=carEye(me.m),KO=carOff(me.m);fov=(asp<1?1.3:1.0)+.26*sp+KO[3];const BM=bodyM(me),TP=(x,y,z)=>[BM[0]*x+BM[4]*y+BM[8]*z+BM[12],BM[1]*x+BM[5]*y+BM[9]*z+BM[13],BM[2]*x+BM[6]*y+BM[10]*z+BM[14]];eye=TP(E[0],E[1],E[2]);lkStep();const lp=LK.pit-Math.atan(Math.tan(.025+KO[4]*.0174533)),lh=20*Math.cos(lp);tg=TP(E[0]+lh*Math.sin(LK.yaw),E[1]+20*Math.sin(lp),E[2]+lh*Math.cos(LK.yaw))}
+ else{const cd=8.2+.8*sp;eye=[V.x-sx*cd,camY+2.9+.3*sp,V.z-cz*cd];tg=[V.x+sx*5,camY+1+2.4*lcam,V.z+cz*5];if(PO){eye=[me.x+sx*8.5+cz*4.5,camY+2.6,me.z+cz*8.5-sx*4.5];tg=[me.x,camY+.8,me.z]}}
  if(!BGR){wkUI();if(WK.on){[eye,tg]=wkStep();fov=.9}}
  const RC=BGR||window.__REP;if(RC&&RC.cam){eye=RC.cam.eye;tg=RC.cam.tg;fov=RC.cam.fov;if(window.__NAV){eye=eye.slice();eye[1]=Math.max(eye[1],QZ.surf(eye[0],eye[2])+1.6);for(let j=1;j<9;j++){const u=j/10,need=QZ.surf(eye[0]+(tg[0]-eye[0])*u,eye[2]+(tg[2]-eye[2])*u)+.6;if(eye[1]*(1-u)+tg[1]*u<need)eye[1]=(need-tg[1]*u)/(1-u)}}}
   for(let k=0;k<3;k++)eye[k]+=RC||XRV?0:(Math.random()-.5)*(camMode==2?shake*.03:sh);
@@ -1927,7 +1927,7 @@ function endFlow(now){
   go(4)}
 }
 function loop(now){const t0=performance.now();__PF.tick(now);try{loop_(now)}finally{__PF.lp+=performance.now()-t0}}
-function loop_(now){const dt=Math.min((now-last)/1000,.05);last=now;clock+=dt;try{padPoll()}catch(e){}if(XR.s||window.__FAKEVR)camMode=2;if(ONL.on)paused=false;else omenu=false;whUpd(dt);const RP=window.__REP;if(RP){RP.tick(now);if(!RP.audio)AU.quiet()}else step(dt);
+function loop_(now){const real=Math.min((now-last)/1000,.25),dt=Math.min(real,.05);last=now;clock+=dt;try{padPoll()}catch(e){}if(XR.s||window.__FAKEVR)camMode=2;if(ONL.on)paused=false;else omenu=false;whUpd(dt);const RP=window.__REP;if(RP){RP.tick(now);if(!RP.audio)AU.quiet()}else{const n=Math.max(1,Math.ceil(real/.05-1e-6));for(let i=0;i<n;i++)step(real/n)}
  /* menyu va start oldidan mashinani yer ustiga qo'yish */
  if(window.__NAV&&(SHOW||PO||count>0)){for(const c of cars){const q={...c},o=track(q);c.y=groundH(q,o);c.gy=undefined;c.air=false;c.vy=0}camY=me.y}
  const CV=window.__VIEW||me;camH+=Math.atan2(Math.sin(CV.h-camH),Math.cos(CV.h-camH))*Math.min(dt*(PO?2.2:11),1);lcam+=((LAMP.length&&poDone&&!PO&&count>0&&me.end==null&&LIT_N>0?1:0)-lcam)*Math.min(dt*2.5,1);camY+=(CV.y-camY)*Math.min(dt*5,1);shake=Math.max(0,shake-dt*2.2);showUpd(dt);if(!RP&&window.__BG)window.__BG(dt,me.end!=null||paused||$('go').style.display!='none');LIVE&&LIVE.pre();try{render()}catch(e){if(XR.s&&!window.__xe){window.__xe=1;try{toast('VR render xatosi: '+(e&&e.message||e),5000)}catch(_){}}console.error(e)}LIVE&&LIVE.post();if(RP)RP.after(now);
@@ -3618,36 +3618,20 @@ const SAFE0=KAP.map((_,i)=>{let m=0;for(let d=-8;d<=8;d++)m=Math.max(m,Math.abs(
 const MB=(()=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of window.__NAV?T.slice(0,QZ.FIN+1):T){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z)}return{cx:(a+b)/2,cz:(c+d)/2,r:Math.max(b-a,d-c)}})();
 </script>
 <script id="simjs">
-/* ===== Haqiqiylik: TC, ABS, BB, shina yeyilishi, start chiroqlari, yomg'ir. Boshlang'ich holatda hamma koeffitsient 1 ===== */
+/* ===== Haqiqiylik: TC, ABS, BB, shina yeyilishi, start chiroqlari. Boshlang'ich holatda hamma koeffitsient 1 ===== */
 window.SIM=(()=>{
  const O={tc:1,abs:1,bb:0},N0={grip:1,drive:1,turn:1,brake:1,slide:1,smoke:0};
- let held=false,pen=0,seen=0,rainSeen=0,warned=false,lamps,cv,drops=[];
- let rainOn=false;try{rainOn=localStorage.getItem('qbp_rain')=='1'}catch(e){}
- const rainOk=()=>typeof MODE!='undefined'&&MODE=='race'&&!CHS&&!(window.ONL&&ONL.on);
- const rain=()=>rainOn&&rainOk();
+ let held=false,pen=0,seen=0,warned=false,lamps;
  function lights(n){
   if(!lamps){lamps=document.createElement('div');lamps.style.cssText='position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9000;display:none;gap:10px;padding:10px 14px;border-radius:12px;background:#000d;pointer-events:none';
    for(let i=0;i<5;i++){const d=document.createElement('i');d.style.cssText='width:30px;height:30px;border-radius:50%;background:#300';lamps.append(d)}document.body.append(lamps)}
   lamps.style.display=n?'flex':'none';[...lamps.children].forEach((d,i)=>{d.style.background=i<n?'#ff1e12':'#300';d.style.boxShadow=i<n?'0 0 16px #ff1e12':'none'})}
- function drawRain(){
-  if(!cv){cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';document.body.append(cv)}
-  const show=rain()&&performance.now()-rainSeen<300;cv.style.display=show?'block':'none';if(!show)return;
-  const W=cv.width=innerWidth,H=cv.height=innerHeight,x=cv.getContext('2d');
-  if(!drops.length)for(let i=0;i<260;i++)drops.push([Math.random(),Math.random(),.7+Math.random()*.6]);
-  x.fillStyle='rgba(40,55,80,.22)';x.fillRect(0,0,W,H);x.strokeStyle='rgba(200,220,255,.45)';x.lineWidth=1;x.beginPath();
-  for(const d of drops){d[1]+=.035*d[2];d[0]-=.004*d[2];if(d[1]>1){d[1]=0;d[0]=Math.random()*1.1}x.moveTo(d[0]*W,d[1]*H);x.lineTo(d[0]*W+4*d[2],d[1]*H-26*d[2])}
-  x.stroke()}
- (function loop(){try{drawRain();if(lamps&&performance.now()-seen>300)lights(0)}catch(e){}requestAnimationFrame(loop)})();
- /* yomg'ir tugmasi: mashina tanlash ekranida, faqat oddiy poygada */
- setInterval(()=>{const s=document.getElementById('startBtn');if(!s)return;let b=document.getElementById('rainb');
-  if(!b){b=document.createElement('button');b.id='rainb';b.type='button';b.style.cssText='margin:6px auto;padding:8px 14px;border-radius:8px;border:1px solid #567;background:#132033;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer';
-   b.onclick=e=>{e.stopPropagation();rainOn=!rainOn;try{localStorage.setItem('qbp_rain',rainOn?'1':'0')}catch(e){}b.blur()};s.before(b)}
-  b.style.display=rainOk()?'block':'none';b.textContent='🌧 Yomg\'ir: '+(rainOn?'BOR':'yo\'q')},300);
+ (function loop(){try{if(lamps&&performance.now()-seen>300)lights(0)}catch(e){}requestAnimationFrame(loop)})();
  return{
   set(tc,abs,bb){O.tc=tc?1:0;O.abs=abs?1:0;O.bb=bb|0},
   /* har kadrda o'yinchi mashinasi uchun koeffitsientlar */
   car(me,th,br,keys,count,dt){
-   seen=rainSeen=performance.now();const r={...N0};
+   seen=performance.now();const r={...N0};
    const amt=k=>k>0&&k<1?k:1,gas=amt(keys.ArrowUp),bk=amt(keys.ArrowDown),v=Math.abs(me.v);
    lights(count>0&&count<=3?Math.min(5,Math.floor((3-count)/.6)+1):0);
    if(count>0){held=count<=.6&&!!keys.ArrowUp;pen=0;warned=false}
@@ -3657,10 +3641,10 @@ window.SIM=(()=>{
    if(br&&!me.rvm){
     if(!O.abs&&bk>.7&&v>12){r.brake*=.88;r.turn*=.45;r.smoke=1}
     if(v>15){if(O.bb==1){r.turn*=.9;r.slide*=1.4}else if(O.bb==2){r.turn*=1.12;r.slide*=.6;r.brake*=.97}}}
-   const w=me.wear||0;r.grip=(rain()?.75:1)*(1-.12*w);
+   const w=me.wear||0;r.grip=1-.12*w;
    if(w>.6&&!warned){warned=true;toast('🛞 Shina yeyildi! Pitstopga kiring',2500)}
    return r},
-  botK(c){return(rain()?.87:1)*(1-.06*(c.wear||0))}
+  botK(c){return 1-.06*(c.wear||0)}
  }
 })();
 </script>
