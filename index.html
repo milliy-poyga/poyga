@@ -1578,7 +1578,7 @@ function step_(dt){
    if(th)ra=9*gu;else if(br&&me.dmg>=1)ra=2.4;else if(br)ra=-RACC*gu*clamp(1-Math.pow(av/RMAX,3),0,1)+.3;else ra=2.4+PH.resist(S,av);
    me.v+=(ra-9.8*(grade*al+nvg))*dt;me.v=Math.max(-RMAX*1.03,me.v);
    if(me.v>=0){me.v=0;me.rvm=false}}
-  else{const acc=PH.drive(S,me.v,me.gear,th*(shiftCut>0?0:1)*(1-.6*me.dmg*me.dmg))*gd-PH.resist(S,me.v)-(th?0:.6)-br*PH.brkMax(S,me.v)*gd-9.8*(grade*al+nvg);
+  else{const acc=PH.drive(S,me.v,me.gear,th*(K.ArrowUp>0&&K.ArrowUp<1?K.ArrowUp:1)*(shiftCut>0?0:1)*(1-.6*me.dmg*me.dmg))*gd-PH.resist(S,me.v)-(th?0:.6)-br*(K.ArrowDown>0&&K.ArrowDown<1?K.ArrowDown:1)*PH.brkMax(S,me.v)*gd-9.8*(grade*al+nvg);
   me.v+=acc*dt;me.v=Math.max(0,me.v)}
   let rate=me.steer*Math.min(me.v/8,1)*(dr?2.8:2.2)*(1-me.v/190);
   if(me.air)rate=0;
