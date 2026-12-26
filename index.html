@@ -5903,12 +5903,12 @@ let ch,pc,sb;const off=()=>{window.__RUL=null;const k=window.__g&&__g.keys;if(k)
 b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'none';return}
  let code=null;try{code=sessionStorage.getItem('qbp_rul')}catch(e){}
  code=code||String(Math.floor(1000+Math.random()*9000));try{sessionStorage.setItem('qbp_rul',code)}catch(e){}
- const u=new URL('rul.html?v=3#'+code,location.href).href,q=qrcode(0,'M');q.addData(u);q.make();
+ const u=new URL('rul.html?v=4#'+code,location.href).href,q=qrcode(0,'M');q.addData(u);q.make();
  w.innerHTML=q.createImgTag(5,8)+'<div>Kod: <b style="font-size:24px">'+code+'</b></div><div id="ruls">Telefon kutilmoqda…</div>';w.style.display='block';
  const say=t=>document.getElementById('ruls').textContent=t;
  sb=supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');ch=sb.channel('rul:'+code);
  let lp=null,lm=null,pt=0,last=0,dopen=false,ht=0;
- const info=()=>{const f=document.getElementById('fuel'),c=window.__g&&__g.me;return JSON.stringify([f&&f.style.display!='none'?f.textContent.replace('Probel','PIT tugmasi'):'',c?Math.round(Math.abs(c.v)*3.6):0,c?(c.rvm?'R':(c.gear||0)+1):'N',c&&c.rpmN||0,c&&c.fuel!=null?c.fuel:1])};
+ const info=()=>{const f=document.getElementById('fuel'),c=window.__g&&__g.me;return JSON.stringify([f&&f.style.display!='none'?f.textContent.replace('Probel','PIT tugmasi'):'',c?Math.round(Math.abs(c.v)*3.6):0,c?(c.rvm?'R':(c.gear||0)+1):'N',c&&c.rpmN||0,c&&c.fuel!=null?c.fuel:1,c&&c.dmg||0])};
  const apply=([st,g,br,pn,mn])=>{if(mn!=null){if(lm===null||mn<lm)lm=mn;else if(mn>lm){if((mn-lm)%2)window.__noMap=!window.__noMap;lm=mn}}const k=window.__g&&__g.keys;window.__RUL=st;if(!k)return;k.ArrowUp=g;k.ArrowDown=br;
   if(pn!=null){if(lp===null)lp=pn;else if(pn>lp){lp=pn;k[' ']=1;clearTimeout(pt);pt=setTimeout(()=>k[' ']=0,150)}}};
  ch.on('broadcast',{event:'d'},({payload})=>{if(dopen||!Array.isArray(payload))return;
