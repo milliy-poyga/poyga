@@ -118,7 +118,7 @@ body.menu #whl{display:none!important}
 #endm{border:1px solid #fff8;border-radius:30px;padding:12px 26px;background:#0008;color:#fff;font:700 18px system-ui,sans-serif;cursor:pointer}
 @media (max-height:480px){#wz{gap:10px;padding-top:56px}#wzo button{padding:12px;width:min(30vw,240px);gap:4px}#wzo button i{font-size:28px}#wzo button b{font-size:18px}}
 </style>
-<style>#end.sk>#vid,#end.sk>#chask,#end.sk>#follow{display:none!important}#end.sk>#again,#end.sk>#endm,#end>#skip[style*=block]{display:block!important;visibility:visible!important;opacity:1!important}#end.onl>:not(#res){display:none!important}#end.q{display:none!important}</style></head>
+<style>#end.sk>#vid,#end.sk>#chask,#end.sk>#follow{display:none!important}#end.sk>#again,#end.sk>#endm,#end>#skip[style*=block]{display:block!important;visibility:visible!important;opacity:1!important}#end.onl>:not(#res){display:none!important}#end.q{display:none!important}.qbox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:121;flex-direction:column;align-items:stretch;gap:12px;width:min(86vw,380px);box-sizing:border-box;padding:20px;border-radius:16px;background:#101a3af2;border:1px solid #fff4;color:#fff;font:700 17px/1.45 system-ui,sans-serif;text-align:center}.qbox button{border:0;border-radius:26px;padding:13px 20px;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}.qbox button:focus-visible,.qbox button.pf{outline:4px solid #ffd23f;outline-offset:2px}</style></head>
 <body>
 <style>
 #splash{position:fixed;inset:0;z-index:3000;background:#12070a;overflow:hidden;cursor:pointer;opacity:1;transition:opacity .5s ease;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -2035,6 +2035,11 @@ function hudDraw(vp,rig){
  gl.useProgram(HUD.pg);gl.uniformMatrix4fv(gl.getUniformLocation(HUD.pg,'vp'),false,vp);gl.uniform1i(gl.getUniformLocation(HUD.pg,'t'),7);
  gl.bindVertexArray(HUD.vao);gl.drawArrays(gl.TRIANGLES,0,6);gl.bindVertexArray(null);
  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);if(cull)gl.enable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE0)}
+const qbox=()=>[...document.querySelectorAll('.qbox')].find(e=>e.getClientRects().length);
+function qnav(d){const q=qbox();if(!q)return false;const l=[...q.querySelectorAll('button')];let i=l.findIndex(b=>b.classList.contains('pf'));
+ if(d){i=i<0?0:(i+d+l.length)%l.length;l.forEach((b,k)=>b.classList.toggle('pf',k==i))}else(l[i]||l[0]).click();return true}
+addEventListener('keydown',e=>{if(!qbox())return;const d=e.code=='ArrowUp'||e.code=='ArrowLeft'?-1:e.code=='ArrowDown'||e.code=='ArrowRight'?1:e.code=='Enter'?0:null;
+ if(d===null)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)qnav(d)},true);
 function padPoll(){
  const pads=[];
  if(XR.s){for(const is of XR.s.inputSources)if(is.gamepad)pads.push({g:is.gamepad,xr:1,h:is.handedness})}
@@ -2048,6 +2053,8 @@ function padPoll(){
  PAD.on=pads.length>0;PAD.st=sx;
  if(gas>.2){keys.ArrowUp=1;PAD.up=1}else if(PAD.up){keys.ArrowUp=0;PAD.up=0}
  if(brk>.2){keys.ArrowDown=1;PAD.dn=1}else if(PAD.dn){keys.ArrowDown=0;PAD.dn=0}
+ if(qbox()){const g=pads[0]&&pads[0].g,pr=i=>!!(g&&g.buttons[i]&&g.buttons[i].pressed),d=pr(12)||pr(14)||sx<-.5?-1:pr(13)||pr(15)||sx>.5?1:0;
+  if(d&&!PAD.qd)qnav(d);PAD.qd=d;if(act.cam){if(!PAD.e.cam)qnav(0);delete act.cam;PAD.e.cam=1}}
  for(const k in act){if(!PAD.e[k]){if(k=='pause')togglePause();else if(k=='cam')$('tc').onclick();else if(k=='rc')XR.rc=true;else if(k=='restart'){if(me.end!=null||paused)$('again').onclick()}else if(k=='exit'&&XR.s)XR.s.end()}}
  PAD.e=act}
 async function xrStart(){
@@ -3849,19 +3856,19 @@ function watchNext(d){const l=cars.filter(c=>!c.hidden&&!goneC(c)&&(c!==me||!me.
 function onlUI(){
  if(!towerEl){
   towerEl=document.createElement('div');towerEl.style.cssText='position:fixed;right:8px;z-index:3;pointer-events:none;width:172px;background:#000a;border-radius:8px;padding:4px 0;color:#fff;font:700 12px/1.5 system-ui,sans-serif';
-  specEl=document.createElement('div');specEl.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:6;display:none;gap:8px;align-items:center;white-space:nowrap;background:#000c;border-radius:30px;padding:6px 10px;color:#fff;font:700 14px system-ui,sans-serif';
+  specEl=document.createElement('div');specEl.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:6;display:none;gap:8px;align-items:center;white-space:nowrap;background:#000c;border-radius:30px;padding:6px 10px;color:#fff;font:700 14px system-ui,sans-serif';
   const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='border:0;border-radius:20px;padding:8px 14px;background:#e8501e;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer';b.onclick=e=>{e.stopPropagation();b.blur();f()};specEl.append(b);return b};
   mk('◀',()=>watchNext(-1));specEl.nm=document.createElement('span');specEl.append(specEl.nm);mk('▶',()=>watchNext(1));
-  specEl.back=mk('↻ Xonaga qaytish',()=>$('again').onclick());mk('☰ Chiqish',()=>$('pm').onclick());
+  
   addEventListener('keydown',e=>{if(!(me.park||window.__stay)||!onlOn())return;if(e.code=='ArrowLeft'||e.code=='KeyA')watchNext(-1);else if(e.code=='ArrowRight'||e.code=='KeyD')watchNext(1)});
   document.body.append(towerEl,specEl)}
- const on=onlOn()&&go.style.display=='none';towerEl.style.display=on?'block':'none';specEl.style.display=on&&(me.park||window.__stay)&&($('end').style.display=='none'||$('end').classList.contains('q'))?'flex':'none';
+ const on=onlOn()&&go.style.display=='none';towerEl.style.display=on?'block':'none';specEl.style.display=on&&window.__stay&&($('end').style.display=='none'||$('end').classList.contains('q'))?'flex':'none';
  if(!on||performance.now()-uiAt<200)return;uiAt=performance.now();
  towerEl.style.top=(92+Math.min(130,innerHeight*.3))+'px';
  towerEl.replaceChildren(...order().map((c,i)=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;padding:0 8px'+(c===me?';background:#e8501e':'')+(c===window.__VIEW?';outline:1px solid #ffd23f':'');
   const st=c.end!=null?'🏁 '+fmt(c.end):c.ko?c.ko:goneC(c)?'uzildi':Math.min(LAPS,Math.max(1,Math.floor((c.s-20)/LLEN)+1))+'-ayl';
   [i+1+'.',cname(c),st].forEach((t,k)=>{const s=document.createElement('span');s.textContent=t;if(k==1)s.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';r.append(s)});return r}));
- if(me.park||window.__stay){specEl.nm.textContent=window.__VIEW?'👁 '+cname(window.__VIEW):me.ko?me.ko+' Poyga tugadi':'🏁 Mashinangiz';specEl.back.style.display=cars.some(c=>c!==me&&pendingC(c))?'none':''}}
+ if(window.__stay){specEl.nm.textContent=window.__VIEW?'👁 '+cname(window.__VIEW):'Mashinangiz'}}
 function onlStep(dt,racing){
  if(!onlOn()){window.__VIEW=null;onlUI();return}
  for(const c of cars)c.still=racing&&c.end==null&&Math.abs(c.v)<1?(c.still||0)+dt:0;
@@ -4300,10 +4307,9 @@ const ONL=(()=>{
  // ---- UI ----
  const btn=(t,bg,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='border:0;border-radius:24px;padding:12px 20px;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer;background:'+bg;b.onclick=e=>{e.stopPropagation();b.blur();f()};return b};
  const askEl=document.createElement('div'),askT=document.createElement('b');
- askEl.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;display:none;flex-direction:column;align-items:center;gap:14px;width:min(86vw,360px);padding:18px;border-radius:14px;background:#1a1014f2;border:1px solid #fff3;color:#fff;font:700 17px system-ui,sans-serif;text-align:center';
- askEl.append(askT,
-  btn('👁 Xonada qolish','#e8501e',()=>answer(true)),
-  btn('🚪 Xonadan chiqish','#444',()=>answer(false)));
+ askEl.id='qsk';askEl.className='qbox';askEl.style.display='none';
+ {const mk=(t,bg,f)=>{const b=document.createElement('button');b.textContent=t;b.style.background=bg;b.onclick=e=>{e.stopPropagation();b.blur();f()};return b};
+  askEl.append(askT,mk('👁 Xonada qolish','#e8501e',()=>answer(true)),mk('🚪 Xonadan chiqish','#444',()=>answer(false)))}
  function answer(stay){
   if(flow!=1)return;flow=2;askEl.style.display='none';cv.focus();const mine=rid;
   const next=yes=>{if(flow!=2||rid!==mine)return;flow=3;vyes=yes;if(!stay){leave();return}window.__stay=1};
@@ -5706,9 +5712,9 @@ async function ask(done){
  close();const gen=askGen,ok=window.__lapBest&&window.PG&&PG.me&&PG.me()&&window.MediaRecorder&&await canBG();
  if(gen!==askGen)return;
  if(!ok){done(false);return}
- const d=askBox=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:121;width:min(86vw,400px);padding:18px;border-radius:14px;background:#101a3af2;border:1px solid #fff4;color:#fff;font:700 17px/1.45 system-ui,sans-serif;text-align:center';
- const t=document.createElement('div');t.textContent='🎬 Poyga videosi Telegramdagi botdan sizga yuborilsinmi?';t.style.marginBottom='12px';d.append(t);
- for(const[txt,bg,v]of[['🎬 Ha, yuborilsin','#2a9df4',true],['Yo‘q','#444',false]]){const b=document.createElement('button');b.textContent=txt;b.style.cssText='border:0;border-radius:24px;padding:10px 20px;margin:0 5px;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer;background:'+bg;b.onclick=e=>{e.stopPropagation();close();done(v)};d.append(b)}
+ const d=askBox=document.createElement('div');d.id='qvd';d.className='qbox';d.style.display='flex';
+ const t=document.createElement('div');t.textContent='🎬 Poyga videosi Telegramdagi botdan sizga yuborilsinmi?';d.append(t);
+ for(const[txt,bg,v]of[['🎬 Ha, yuborilsin','#e8501e',true],['Yo‘q','#444',false]]){const b=document.createElement('button');b.textContent=txt;b.style.background=bg;b.onclick=e=>{e.stopPropagation();close();done(v)};d.append(b)}
  document.body.append(d)}
 function send(){
  const L=window.__lapBest,u=window.PG&&PG.me&&PG.me();if(!L||!u)return;
@@ -6118,7 +6124,7 @@ b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'
  let ln=null,cur=null;
  const $i=i=>document.getElementById(i),seen=e=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!='hidden';
  const items=r=>[...r.querySelectorAll('button,#startBtn,[role=button]')].filter(e=>seen(e)&&!e.disabled);
- const menu=()=>{for(const id of['cf','cm','lgm','rtm','chm','onm','pz','end','tsel','wz','go']){const r=$i(id);if(seen(r)&&items(r).length)return r}return null};
+ const menu=()=>{for(const id of['qvd','qsk','cf','cm','lgm','rtm','chm','onm','pz','end','tsel','wz','go']){const r=$i(id);if(seen(r)&&items(r).length)return r}return null};
  const mark=e=>{cur&&cur.classList.remove('rulf');cur=e;if(e){e.classList.add('rulf');e.scrollIntoView({block:'nearest',inline:'nearest'})}};
  const click=id=>{const e=$i(id);e&&e.click()};
  const move=(l,dx,dy)=>{const mid=e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},a=mid(cur);let best=null,bs=1e9;
