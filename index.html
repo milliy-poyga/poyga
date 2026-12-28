@@ -1896,14 +1896,17 @@ function render_(){
  else{DRAW(eye,f,rt,up,t,asp,sft,vp,h);if(!BGR){ONL.tags(vp,innerWidth,innerHeight);if(camMode==2&&!SHOW&&!window.__REP&&V===me&&!WK.on){try{glassMirrors(lm,vp,w,h)}catch(e){console.warn('oyna',e)}}try{mirrorDraw(lm,w,h)}catch(e){console.warn('kozgu',e)}miniMap();gauge()}}
 }
 /* yon ko'zgular: model ichidan haydovchiga qaragan oyna yuzasi ajratib olinadi */
+/* nomsiz ko'zgular: [material, |x| dan, |x| gacha, y dan, y gacha] */
+const MBOX={amgone:[4,.86,1.12,.8,.98],bmw:[3,.82,1.07,.84,1.01],ferrari:[3,.88,1.08,.82,.98]};
 function mirGeo(M,B){
+ const X=MBOX[M.name];
  const D=new DataView(B.buffer,B.byteOffset,B.byteLength),S=[[],[]];
- for(const p of M.parts){if(p.g!='b'||!/mirr|specc/i.test(M.mats[p.m].name))continue;
+ for(const p of M.parts){if(p.g!='b'||(X?p.m!==X[0]:!/mirr|specc/i.test(M.mats[p.m].name)))continue;
   for(let i=0;i<p.in_;i+=3){const P=[],n=[0,0,0];
    for(let j=0;j<3;j++){const o=p.vo+D.getUint32(p.io+(i+j)*4,true)*28;P.push([0,4,8].map(q=>D.getFloat32(o+q,true)));for(let k=0;k<3;k++)n[k]+=D.getInt16(o+12+k*2,true)}
    const l=Math.hypot(...n)||1;for(let k=0;k<3;k++)n[k]/=l;if(n[2]>-.7)continue;
    const c=[0,1,2].map(k=>(P[0][k]+P[1][k]+P[2][k])/3),area=Math.hypot(...cross(sub(P[1],P[0]),sub(P[2],P[0])))/2;
-   if(Math.abs(c[0])>.2)S[c[0]>0?0:1].push({P,n,c,area})}}
+   const ax=Math.abs(c[0]);if(X?ax>X[1]&&ax<X[2]&&c[1]>X[3]&&c[1]<X[4]:ax>.2)S[c[0]>0?0:1].push({P,n,c,area})}}
  return S.map(T=>{const H={};let best=null;
   for(const t of T){const d=dot(t.c,t.n),key=[...t.n.map(v=>Math.round(v*5)),Math.round(d*25)].join(),h=H[key]||(H[key]={a:0,n:t.n,d});h.a+=t.area;if(!best||h.a>best.a)best=h}
   if(!best||best.a<.002)return null;
