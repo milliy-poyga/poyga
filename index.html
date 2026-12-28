@@ -1896,12 +1896,12 @@ function render_(){
  else{DRAW(eye,f,rt,up,t,asp,sft,vp,h);if(!BGR){ONL.tags(vp,innerWidth,innerHeight);if(camMode==2&&!SHOW&&!window.__REP&&V===me&&!WK.on){try{glassMirrors(lm,vp,w,h)}catch(e){console.warn('oyna',e)}}try{mirrorDraw(lm,w,h)}catch(e){console.warn('kozgu',e)}miniMap();gauge()}}
 }
 /* yon ko'zgular: model ichidan haydovchiga qaragan oyna yuzasi ajratib olinadi */
-/* nomsiz ko'zgular: [material, |x| dan, |x| gacha, y dan, y gacha] */
-const MBOX={amgone:[4,.86,1.12,.8,.98],bmw:[3,.82,1.07,.84,1.01],ferrari:[3,.88,1.08,.82,.98]};
+/* nomsiz ko'zgular: [material (-1: istalgani), |x| dan, |x| gacha, y dan, y gacha] */
+const MBOX={amgone:[4,.86,1.12,.8,.98],bmw:[3,.82,1.07,.84,1.01],ferrari:[3,.88,1.08,.82,.98],bugatti:[0,.84,1.08,.83,1],clklm:[1,.58,.78,.79,.93],m3gtr:[0,.73,.95,.82,.96],mc12:[15,.93,1.14,.82,.96],merc:[3,.83,1.05,.88,1.05],porsche:[13,.81,1.03,.85,1.02],bt62:[0,.77,.98,.74,.88],evo9:[8,.71,.9,.9,1.1],gtmk4:[3,.9,1.17,.76,.95],polo:[3,.83,1.1,.91,1.12],puma:[-1,.9,1.01,.82,1.03],r8evo:[-1,.8,.99,.77,.91],sadair:[5,.94,1.14,.85,1.03],sc63:[2,.7,.99,.66,.8],sti06:[6,.77,1.02,.89,1.08],vantage:[0,.9,1.14,.79,.96],yaris:[2,.88,1.02,.83,1.05],c63dtm:[0,.73,.9,.63,.75]};
 function mirGeo(M,B){
  const X=MBOX[M.name];
  const D=new DataView(B.buffer,B.byteOffset,B.byteLength),S=[[],[]];
- for(const p of M.parts){if(p.g!='b'||(X?p.m!==X[0]:!/mirr|specc/i.test(M.mats[p.m].name)))continue;
+ for(const p of M.parts){if(p.g!='b'||(X?X[0]>=0&&p.m!==X[0]:!/mirr|specc/i.test(M.mats[p.m].name)))continue;
   for(let i=0;i<p.in_;i+=3){const P=[],n=[0,0,0];
    for(let j=0;j<3;j++){const o=p.vo+D.getUint32(p.io+(i+j)*4,true)*28;P.push([0,4,8].map(q=>D.getFloat32(o+q,true)));for(let k=0;k<3;k++)n[k]+=D.getInt16(o+12+k*2,true)}
    const l=Math.hypot(...n)||1;for(let k=0;k<3;k++)n[k]/=l;if(n[2]>-.7)continue;
