@@ -118,7 +118,7 @@ body.menu #whl{display:none!important}
 #endm{border:1px solid #fff8;border-radius:30px;padding:12px 26px;background:#0008;color:#fff;font:700 18px system-ui,sans-serif;cursor:pointer}
 @media (max-height:480px){#wz{gap:10px;padding-top:56px}#wzo button{padding:12px;width:min(30vw,240px);gap:4px}#wzo button i{font-size:28px}#wzo button b{font-size:18px}}
 </style>
-<style>#end.sk>#vid,#end.sk>#chask,#end.sk>#follow{display:none!important}#end.sk>#again,#end.sk>#endm,#end>#skip[style*=block]{display:block!important;visibility:visible!important;opacity:1!important}</style></head>
+<style>#end.sk>#vid,#end.sk>#chask,#end.sk>#follow{display:none!important}#end.sk>#again,#end.sk>#endm,#end>#skip[style*=block]{display:block!important;visibility:visible!important;opacity:1!important}#end.onl>:not(#res){display:none!important}#end.q{display:none!important}</style></head>
 <body>
 <style>
 #splash{position:fixed;inset:0;z-index:3000;background:#12070a;overflow:hidden;cursor:pointer;opacity:1;transition:opacity .5s ease;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -1381,7 +1381,7 @@ function addMark(x0,z0,x1,z1,y0,y1){if(window.__NAV)return;const dx=x1-x0,dz=z1-
  }
  mkD.set(v,o);gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,mk.buf);gl.bufferSubData(gl.ARRAY_BUFFER,o*4,mkD,o,v.length);mk.i++;mk.n=Math.min(mk.i,MAXQ)}
 function toast(m,ms=1800){const e=$('toast');e.textContent=m;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,ms)}
-function restart(){window.__GO=0;try{LIVE&&LIVE.reset()}catch(e){}ttR=null;window.__ask=0;$('chask').style.display='none';$('chask').textContent='';window.__chRes=null;window.__lapBest=null;window.__lapPen=0;window.__Q=0;window.__c2='';RR=null;PRE=null;cars.forEach((c,i)=>Object.assign(c,START[i],{end:null,pm:[null,null],rvm:false,rvT:0,stk:0,bt:0,sp:[],dz:null,hm:null,dmg:0,vd:null,pp:null,dead:0,dry:0,ko:'',still:0,park:0,pt:0}));window.__VIEW=null;window.__skip=0;$('skip').style.display='none';$('end').classList.remove('sk','st4','dead');for(const k in keys)keys[k]=0;smoke.length=0;camH=me.h;count=3;time=0;lastBeep=4;PO=null;poDone=!LAMP.length||!!(window.ONL&&ONL.on);LIT_N=0;lapStart=0;lastLapIdx=-1;ghostRec=[];pen=0;offT=0;penOn=false;shake=0;if(DUST)DUST.clear();mk.i=0;mk.n=0;lastLap=0;lapT=[];curSec=-1;secCur=[null,null,null];secCol=[];$('end').style.display='none';cv.focus()}
+function restart(){window.__GO=0;try{LIVE&&LIVE.reset()}catch(e){}ttR=null;window.__ask=0;$('chask').style.display='none';$('chask').textContent='';window.__chRes=null;window.__lapBest=null;window.__lapPen=0;window.__Q=0;window.__c2='';RR=null;PRE=null;cars.forEach((c,i)=>Object.assign(c,START[i],{end:null,pm:[null,null],rvm:false,rvT:0,stk:0,bt:0,sp:[],dz:null,hm:null,dmg:0,vd:null,pp:null,dead:0,dry:0,ko:'',still:0,park:0,pt:0,fo:null}));window.__VIEW=null;window.__skip=0;$('skip').style.display='none';$('end').classList.remove('sk','st4','dead');for(const k in keys)keys[k]=0;smoke.length=0;camH=me.h;count=3;time=0;lastBeep=4;PO=null;poDone=!LAMP.length||!!(window.ONL&&ONL.on);LIT_N=0;lapStart=0;lastLapIdx=-1;ghostRec=[];pen=0;offT=0;penOn=false;shake=0;if(DUST)DUST.clear();mk.i=0;mk.n=0;lastLap=0;lapT=[];curSec=-1;secCur=[null,null,null];secCol=[];$('end').style.display='none';cv.focus()}
 function fromWorld(c,vx,vz){const fv=vx*Math.sin(c.h)+vz*Math.cos(c.h);c.v=(c.rvm||fv>0)?fv:0;c.lat=-vx*Math.cos(c.h)+vz*Math.sin(c.h)}
 function bump(c,nx,nz,e){const[vx,vz]=toWorld(c),vn=vx*nx+vz*nz;if(vn>=0)return 0;const j=-vn*(1+e);fromWorld(c,vx+nx*j,vz+nz*j);return-vn}
 function dentZ(c,imp,x,z){const dx=x-c.x,dz=z-c.z,f=dx*Math.sin(c.h)+dz*Math.cos(c.h),k=dx*Math.cos(c.h)-dz*Math.sin(c.h),i=Math.abs(f)>Math.abs(k)*1.8?(f>0?0:1):(k>0?2:3);c.dz=c.dz||[0,0,0,0];c.dz[i]=Math.min(1,c.dz[i]+imp*.09)}
@@ -1655,11 +1655,12 @@ function step_(dt){
    if(ah){let side=c.o>=ah.o?1:-1;if(Math.abs(ah.o+side*4.2)>HW-2)side=-side;tg=clamp(ah.o+side*4.2,-(HW-2),HW-2)}
    else if(c.ag>.75&&me.s<c.s&&c.s-me.s<10&&Math.abs(me.o-c.o)<6)tg=clamp(me.o,-(HW-2),HW-2)}
   tg+=Math.sin(clock*.8+c.ag*17)*(window.__NAV?.35:.7); /* bir chiziqda yurmaydi */
+  if(c===me){if(me.fo==null){me.fo=clamp(me.o,-(HW-2),HW-2);me.off=me.fo}tg=me.fo} /* finishdan keyin o'z chizig'ida davom etadi */
   if(c!==me&&c.ptg!=null)tg=c.ptg;
   if(c.err>0)tg=clamp(tg+c.errS*(window.__NAV?1.6:3),-(HW-1),HW-1); /* burilishda keng ketadi */
   c.off+=(tg-c.off)*Math.min(dt*(c.ptg!=null?3:1.3),1);
   const k=(c.i+(c.ptg!=null?3:7))%N,t=at(k,c.off),want=Math.atan2(t[0]-c.x,t[2]-c.z)+(c.err>0?c.errS*.1:0);
-  const d=Math.atan2(Math.sin(want-c.h),Math.cos(want-c.h));{let dh=d*Math.min(dt*5,1);const rgA=PH.latMax(Sc,Math.abs(c.v))/Math.max(Math.abs(c.v),3)*dt;if(Math.abs(dh)>rgA){c.v*=1-Math.min(.5,(Math.abs(dh)-rgA)/rgA*.6)*dt;dh=Math.sign(dh)*rgA}c.h+=dh}
+  const d=Math.atan2(Math.sin(want-c.h),Math.cos(want-c.h));{let dh=d*Math.min(dt*5,1);const rgA=PH.latMax(Sc,Math.abs(c.v))/Math.max(Math.abs(c.v),3)*dt;if(Math.abs(dh)>rgA){c.v*=1-Math.min(.5,(Math.abs(dh)-rgA)/rgA*.6)*dt;dh=Math.sign(dh)*rgA}if(racing)c.h+=dh}
   c.steer+=(clamp(d*2.5,-1,1)-c.steer)*Math.min(dt*8,1);
   {const g=Math.min(1,c.v*c.v*Math.abs(KS[c.i])/(Sc.mu*9.81)),amp=(window.__NAV?.38:.11)*(c.err>0?1.5:1);c.drift+=(clamp(d*12,-1,1)*g*amp+Math.sin(clock*9+c.ag*30)*g*.025-c.drift)*Math.min(dt*3.5,1)}c.lat*=Math.exp(-6*dt);
   c.x+=(Math.sin(c.h)*c.v-Math.cos(c.h)*c.lat)*dt;c.z+=(Math.cos(c.h)*c.v+Math.sin(c.h)*c.lat)*dt;track(c);
@@ -1671,7 +1672,7 @@ function step_(dt){
  ONL.tick(dt);
  solStep(me);
  for(let it=0;it<3;it++)for(let a=0;a<cars.length;a++)for(let b=a+1;b<cars.length;b++){const A=cars[a],B=cars[b];
-  if(A.hidden||B.hidden||(A.remote&&B.remote)||(onlOn()&&(time<6||A.ko||B.ko||A.end!=null||B.end!=null))||Math.abs(A.y-B.y)>1.4||Math.hypot(B.x-A.x,B.z-A.z)>7)continue;
+  if(!racing||A.hidden||B.hidden||(A.remote&&B.remote)||(onlOn()&&(time<6||A.ko||B.ko||A.end!=null||B.end!=null))||Math.abs(A.y-B.y)>1.4||Math.hypot(B.x-A.x,B.z-A.z)>7)continue;
   const[deep,nx,nz]=obb(A,B);
   if(!deep)continue;const wa=A.remote?0:B.remote?1:.5,wb=1-wa;A.x-=nx*deep*wa;A.z-=nz*deep*wa;B.x+=nx*deep*wb;B.z+=nz*deep*wb;
   const va=toWorld(A),vb=toWorld(B),rv=(vb[0]-va[0])*nx+(vb[1]-va[1])*nz;
@@ -3482,7 +3483,8 @@ ${window.__NAV?' col+=(a+.012*(1.-uBoost))*vec3(1.,.95,.88)*(.12+.30*NV)*(1.-.5*
 const WHITE=(()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);return t})();
 const AFX=gl.getExtension('EXT_texture_filter_anisotropic'),AFN=AFX?Math.min(8,gl.getParameter(AFX.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0;
 const KOK_KEY='kokpit_sozlama_v1';
-for(const[k,n,,,,c]of [["evo9", "Mitsubishi Lancer Evolution IX", 206, 1400, 250, "#c81e1e"], ["sti06", "Subaru Impreza WRX STI (2006)", 206, 1495, 255, "#1e4fc8"], ["c63dtm", "Mercedes-AMG C63 DTM", 360, 1110, 270, "#c0c4c8"], ["polo", "Volkswagen Polo R WRC", 232, 1200, 215, "#1f3a8a"], ["r8evo", "Audi R8 LMS GT3 Evo", 430, 1235, 285, "#d40000"], ["m720s", "McLaren 720S GT3", 405, 1285, 290, "#ff8000"], ["puma", "Ford Puma Rally1", 370, 1260, 220, "#2255cc"], ["mustang", "Ford Mustang GT3", 405, 1300, 290, "#0b3d91"], ["p992r", "Porsche 911 GT3 R (992)", 416, 1250, 290, "#dddddd"], ["f296", "Ferrari 296 GT3", 440, 1250, 290, "#ff6a00"], ["yaris", "Toyota GR Yaris Rally", 280, 1190, 210, "#e10600"], ["vantage", "Aston Martin Vantage GT3 Evo", 393, 1310, 285, "#006f62"], ["i20", "Hyundai i20 WRC", 280, 1190, 210, "#7fb2e5"]]){CN.push(k);CNAME.push(n);CDOT.push(c);EYES.push(EYES[2].slice())}
+/* nom, rang va kokpit CN dagi o'rniga (32..44) qo'yiladi */
+for(const[j,[,n,,,,c]]of [["evo9", "Mitsubishi Lancer Evolution IX", 206, 1400, 250, "#c81e1e"], ["sti06", "Subaru Impreza WRX STI (2006)", 206, 1495, 255, "#1e4fc8"], ["c63dtm", "Mercedes-AMG C63 DTM", 360, 1110, 270, "#c0c4c8"], ["polo", "Volkswagen Polo R WRC", 232, 1200, 215, "#1f3a8a"], ["r8evo", "Audi R8 LMS GT3 Evo", 430, 1235, 285, "#d40000"], ["m720s", "McLaren 720S GT3", 405, 1285, 290, "#ff8000"], ["puma", "Ford Puma Rally1", 370, 1260, 220, "#2255cc"], ["mustang", "Ford Mustang GT3", 405, 1300, 290, "#0b3d91"], ["p992r", "Porsche 911 GT3 R (992)", 416, 1250, 290, "#dddddd"], ["f296", "Ferrari 296 GT3", 440, 1250, 290, "#ff6a00"], ["yaris", "Toyota GR Yaris Rally", 280, 1190, 210, "#e10600"], ["vantage", "Aston Martin Vantage GT3 Evo", 393, 1310, 285, "#006f62"], ["i20", "Hyundai i20 WRC", 280, 1190, 210, "#7fb2e5"]].entries()){CNAME.splice(32+j,0,n);CDOT[32+j]=c;EYES[32+j]=EYES[2].slice()}
 const CM=CN.map((n,k)=>window.__BIN[n]?loadCar(k):null);
 const CLOAD={};
 const CCLS=[1,2,0,0,0,0,1,1,0,0,4,1,4,4,1,2,2,2,3,2,3,3,1,3,3,3,3,3,3,1,2,2];
@@ -3840,9 +3842,10 @@ const pendingC=c=>!c.hidden&&c.end==null&&!c.ko&&!goneC(c)&&!((c.still||0)>90);
 const order=()=>cars.filter(c=>!c.hidden).sort((a,b)=>a.end!=null?(b.end!=null?a.end-b.end:-1):b.end!=null?1:((!!a.ko)-(!!b.ko))||(b.s-a.s));
 const cname=c=>String(c.name||NAMES[cars.indexOf(c)]||'Haydovchi').slice(0,16);
 let towerEl=null,specEl=null,uiAt=0;
-function watchNext(d){const l=cars.filter(c=>c!==me&&!c.hidden&&!goneC(c));if(!l.length){window.__VIEW=null;return}
- let i=l.indexOf(window.__VIEW);if(i<0){const p=order().find(c=>c!==me&&pendingC(c));window.__VIEW=p||l[0]}else window.__VIEW=l[(i+d+l.length)%l.length];
- const v=window.__VIEW;camH=v.h;camY=v.y;uiAt=0}
+function watchNext(d){const l=cars.filter(c=>!c.hidden&&!goneC(c)&&(c!==me||!me.ko));if(!l.some(c=>c!==me)){window.__VIEW=null;return}
+ let i=l.indexOf(window.__VIEW||me);if(i<0){const p=order().find(c=>c!==me&&pendingC(c));window.__VIEW=p||l[0]}else window.__VIEW=l[(i+d+l.length)%l.length];
+ if(window.__VIEW===me)window.__VIEW=null;
+ const v=window.__VIEW||me;camH=v.h;camY=v.y;uiAt=0}
 function onlUI(){
  if(!towerEl){
   towerEl=document.createElement('div');towerEl.style.cssText='position:fixed;right:8px;z-index:3;pointer-events:none;width:172px;background:#000a;border-radius:8px;padding:4px 0;color:#fff;font:700 12px/1.5 system-ui,sans-serif';
@@ -3850,26 +3853,27 @@ function onlUI(){
   const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='border:0;border-radius:20px;padding:8px 14px;background:#e8501e;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer';b.onclick=e=>{e.stopPropagation();b.blur();f()};specEl.append(b);return b};
   mk('◀',()=>watchNext(-1));specEl.nm=document.createElement('span');specEl.append(specEl.nm);mk('▶',()=>watchNext(1));
   specEl.back=mk('↻ Xonaga qaytish',()=>$('again').onclick());mk('☰ Chiqish',()=>$('pm').onclick());
-  addEventListener('keydown',e=>{if(!me.park||!onlOn())return;if(e.code=='ArrowLeft'||e.code=='KeyA')watchNext(-1);else if(e.code=='ArrowRight'||e.code=='KeyD')watchNext(1)});
+  addEventListener('keydown',e=>{if(!(me.park||window.__stay)||!onlOn())return;if(e.code=='ArrowLeft'||e.code=='KeyA')watchNext(-1);else if(e.code=='ArrowRight'||e.code=='KeyD')watchNext(1)});
   document.body.append(towerEl,specEl)}
- const on=onlOn()&&go.style.display=='none';towerEl.style.display=on?'block':'none';specEl.style.display=on&&me.park&&$('end').style.display=='none'?'flex':'none';
+ const on=onlOn()&&go.style.display=='none';towerEl.style.display=on?'block':'none';specEl.style.display=on&&(me.park||window.__stay)&&($('end').style.display=='none'||$('end').classList.contains('q'))?'flex':'none';
  if(!on||performance.now()-uiAt<200)return;uiAt=performance.now();
  towerEl.style.top=(92+Math.min(130,innerHeight*.3))+'px';
  towerEl.replaceChildren(...order().map((c,i)=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;padding:0 8px'+(c===me?';background:#e8501e':'')+(c===window.__VIEW?';outline:1px solid #ffd23f':'');
   const st=c.end!=null?'🏁 '+fmt(c.end):c.ko?c.ko:goneC(c)?'uzildi':Math.min(LAPS,Math.max(1,Math.floor((c.s-20)/LLEN)+1))+'-ayl';
   [i+1+'.',cname(c),st].forEach((t,k)=>{const s=document.createElement('span');s.textContent=t;if(k==1)s.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';r.append(s)});return r}));
- if(me.park){specEl.nm.textContent=window.__VIEW?'👁 '+cname(window.__VIEW):(me.ko||'🏁')+' Poyga tugadi';specEl.back.style.display=cars.some(c=>c!==me&&pendingC(c))?'none':''}}
+ if(me.park||window.__stay){specEl.nm.textContent=window.__VIEW?'👁 '+cname(window.__VIEW):me.ko?me.ko+' Poyga tugadi':'🏁 Mashinangiz';specEl.back.style.display=cars.some(c=>c!==me&&pendingC(c))?'none':''}}
 function onlStep(dt,racing){
  if(!onlOn()){window.__VIEW=null;onlUI();return}
  for(const c of cars)c.still=racing&&c.end==null&&Math.abs(c.v)<1?(c.still||0)+dt:0;
  if(racing&&me.end==null&&!me.ko&&((me.dmg>=1&&me.dead>2.5&&Math.abs(me.v)<3)||me.dry>2||me.still>90)){
   me.ko=me.dmg>=1?'💥':me.dry>2?'⛽':'⏸';toast('Siz safdan chiqdingiz. Boshqalarni ◀ ▶ bilan kuzating',3000)}
  if(me.end!=null)me.pt=(me.pt||0)+dt;
- if(!me.park&&(me.ko||(me.end!=null&&me.pt>2))){me.park=1;me.koI=me.i+me.f;me.koO=me.o;me.koT=me.o>WB?me.o:(me.o>=0&&!PITZ(me.i)?1:-1)*(HW+1);BOXON=false;watchNext(1)}
+ if(!me.park&&me.ko){me.park=1;me.koI=me.i+me.f;me.koO=me.o;me.koT=me.o>WB?me.o:(me.o>=0&&!PITZ(me.i)?1:-1)*(HW+1);BOXON=false;me.koO=me.koT;watchNext(1)}
  if(me.park){me.koO+=clamp(me.koT-me.koO,-6*dt,6*dt);const p=at(me.koI,me.koO),q=T[((Math.floor(me.koI)%N)+N)%N];
   me.x=p[0];me.z=p[2];me.y=elev(me.koI);me.h=Math.atan2(q.tx,q.tz);me.v=0;me.lat=0;me.drift=0;me.steer=0;me.rvm=false;me.pp=null;
   const v=window.__VIEW;if(!v||v.hidden||goneC(v))watchNext(1);if(window.__VIEW)camMode=0}
- else window.__VIEW=null;
+ else if(me.end==null)window.__VIEW=null;
+ else if(window.__VIEW){if(window.__VIEW.hidden||goneC(window.__VIEW))window.__VIEW=null;else camMode=0}
  onlUI()}
 const place=()=>onlOn()?order().indexOf(me)+1:1+cars.filter(c=>c!==me&&!c.hidden&&(window.__NAV?(c.end!=null&&me.end!=null?c.end<me.end:(()=>{const n=Math.min((c.sp||[]).length,(me.sp||[]).length)-1;return n>=0&&c.sp[n]<me.sp[n]})()):c.end!=null?me.end==null||c.end<me.end:me.end==null&&c.s>me.s)).length;
 let ttR=null;
@@ -4129,7 +4133,7 @@ const ONL=(()=>{
  const GS=MODE=='onl'?(+Q.get('gs')||0):0,GROOM=Q.get('room')||'';let GM=null,ranOnce=false,startedSent=false;
  /* xona egasi yo'q: poyga hamma tayyor bo'lganda o'zi boshlanadi */
  let rid='',phase='',seat=0,GRID=[],onGrid=false,leadList=[],goSent=false,mySt='lobby';
- let autoRdy=false,seen={},readySince=0,lastStart=0,lapSel={n:lapPick,t:0},overAt=0,st4At=0,hid=false,asked=false;
+ let autoRdy=false,seen={},readySince=0,lastStart=0,lapSel={n:lapPick,t:0},overAt=0,flow=0,vyes=false,shownAt=0;
  const o={on:false};
  const ROLL=45; /* garajdan startga borish uchun eng ko'p vaqt, soniya */
  const st=(t,err)=>{const e=$('onst');e.textContent=t||'';e.style.color=err?'#ff8a7a':'#9fe3a1'};
@@ -4193,7 +4197,9 @@ const ONL=(()=>{
   }catch(e){st('Xato: '+e.message,1);$('onc').disabled=$('onnew').disabled=false}
  }
  function clearRace(){
-  racing=false;o.on=false;rid='';phase='';byId={};onGrid=false;overAt=0;st4At=0;hid=false;asked=false;window.__ROLL=0;window.__VIEW=null;
+  if(vyes){vyes=false;if(window.MAR)MAR.send()} /* natijalar o'chishidan oldin videoga olib qolamiz */
+  if(window.MAR)MAR.close();
+  racing=false;o.on=false;rid='';phase='';byId={};onGrid=false;overAt=0;flow=0;shownAt=0;window.__stay=0;window.__ROLL=0;window.__VIEW=null;
   askEl.style.display='none';rollEl.style.display='none';
   START.forEach((c,k)=>Object.assign(c,ORIG[k],{remote:false,hidden:false,name:undefined,tint:k?null:c.tint}));
  }
@@ -4296,8 +4302,12 @@ const ONL=(()=>{
  const askEl=document.createElement('div'),askT=document.createElement('b');
  askEl.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;display:none;flex-direction:column;align-items:center;gap:14px;width:min(86vw,360px);padding:18px;border-radius:14px;background:#1a1014f2;border:1px solid #fff3;color:#fff;font:700 17px system-ui,sans-serif;text-align:center';
  askEl.append(askT,
-  btn('👁 Xonada qolish','#e8501e',()=>{askEl.style.display='none';if(me.end!=null&&cars.some(c=>c!==me&&pendingC(c))){$('end').style.display='none';hid=true}cv.focus()}),
-  btn('🚪 Xonadan chiqish','#444',()=>{askEl.style.display='none';leave()}));
+  btn('👁 Xonada qolish','#e8501e',()=>answer(true)),
+  btn('🚪 Xonadan chiqish','#444',()=>answer(false)));
+ function answer(stay){
+  if(flow!=1)return;flow=2;askEl.style.display='none';cv.focus();const mine=rid;
+  const next=yes=>{if(flow!=2||rid!==mine)return;flow=3;vyes=yes;if(!stay){leave();return}window.__stay=1};
+  if(window.MAR)MAR.ask(next);else next(false)}
  const rollEl=document.createElement('div');
  rollEl.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom));z-index:6;display:none;white-space:nowrap;background:#000c;border-radius:20px;padding:7px 14px;color:#fff;font:700 13px system-ui,sans-serif;pointer-events:none';
  document.body.append(askEl,rollEl);
@@ -4305,15 +4315,17 @@ const ONL=(()=>{
  setInterval(()=>{
   rollEl.style.display=phase=='roll'?'block':'none';
   if(phase=='roll')rollEl.textContent=(onGrid?'Boshqalar kelishini kuting':'Garajingizdan chiqing va yashil nuqtalar bo\'ylab startga boring')+' · '+Math.max(0,Math.ceil(count-6.3))+' s';
+  {const own=!!(joined&&racing&&!GS);$('end').classList.toggle('onl',own);$('end').classList.toggle('q',own&&!shownAt)}
   if(!joined||!ch)return;
   if(racing){
    if(GS)return;
-   if(!asked&&(me.ko||me.end!=null)){asked=true;askT.textContent=me.ko?'Siz safdan chiqdingiz':'🏁 Finishga yetib keldingiz';askEl.style.display='flex'}
-   if(mySt=='race'||cars.some(c=>c!==me&&pendingC(c))){overAt=0;return}
-   const now=Date.now();if(!overAt){overAt=now;if(hid){hid=false;$('end').style.display='flex'}}
-   if(ES.s==4){if(!st4At)st4At=now}else st4At=0;
-   const open=[...document.querySelectorAll('#chask button,#vid button')].some(b=>b.offsetParent);
-   if(me.end==null?now-overAt>6000:(st4At&&now-st4At>8000&&!open)||now-overAt>60000)toGarage();
+   if(flow==0&&(me.ko||me.end!=null)){flow=1;askT.textContent=me.ko?'Siz safdan chiqdingiz':'🏁 Finishga yetib keldingiz';askEl.style.display='flex'}
+   const busyR=mySt=='race'||cars.some(c=>c!==me&&pendingC(c));
+   if(busyR){overAt=0;return}
+   const now=Date.now();if(!overAt)overAt=now;
+   if(flow<3&&now-overAt<60000)return; /* javob kutamiz */
+   if(!shownAt){shownAt=now;askEl.style.display='none';window.__stay=0;window.__VIEW=null;$('end').classList.remove('q');if(me.end!=null)$('end').style.display='flex'}
+   if(now-shownAt>6000)toGarage();
    return}
   if($('onm').style.display=='flex')lobby();
   if(GS)return;
@@ -4364,6 +4376,7 @@ const ONL=(()=>{
    startedSent=true;sendStart(peers);
   },500);
  }
+ o.own=()=>o.on&&!GS;
  return Object.assign(o,{tick,tags,begin,onState,myId,leave,seat:()=>seat});
 })();
 window.ONL=ONL; /* MUHIM: busiz o'yinning qolgan qismi onlayn rejimni sezmas edi */
@@ -5645,6 +5658,7 @@ const canBG=async()=>{if(window.__liveBest&&window.__liveBest.video)return true;
 let offered=null;
 /* 2-qism: har bir o'yinchiga o'z aylanasini videoga olish taklifi */
 function offer(){
+ if(window.ONL&&ONL.own&&ONL.own())return; /* onlaynda savol ONL.answer orqali beriladi */
  const L=window.__lapBest,box=document.getElementById('vid'),G0=window.__g;
  if(window.__ask||!box||!L||offered===L||busy||!window.MediaRecorder||!G0||!G0.rep||!window.PG||!PG.me())return;
  /* hamma marraga kelguncha taklif qilmaymiz (kimdir qotib qolsa, 3 daqiqadan keyin) */
@@ -5686,6 +5700,22 @@ function offer(){
     note.textContent='✅ Video Telegramdagi botga yuborildi!'}
    catch(e){console.warn('personal video',e);note.textContent='⚠️ Yuborib bo‘lmadi. Keyinroq urinib ko‘ring';if(f)await f.remove()}}
  })()}
+let askBox=null,askGen=0;
+function close(){askGen++;if(askBox){askBox.remove();askBox=null}}
+async function ask(done){
+ close();const gen=askGen,ok=window.__lapBest&&window.PG&&PG.me&&PG.me()&&window.MediaRecorder&&await canBG();
+ if(gen!==askGen)return;
+ if(!ok){done(false);return}
+ const d=askBox=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:121;width:min(86vw,400px);padding:18px;border-radius:14px;background:#101a3af2;border:1px solid #fff4;color:#fff;font:700 17px/1.45 system-ui,sans-serif;text-align:center';
+ const t=document.createElement('div');t.textContent='🎬 Poyga videosi Telegramdagi botdan sizga yuborilsinmi?';t.style.marginBottom='12px';d.append(t);
+ for(const[txt,bg,v]of[['🎬 Ha, yuborilsin','#2a9df4',true],['Yo‘q','#444',false]]){const b=document.createElement('button');b.textContent=txt;b.style.cssText='border:0;border-radius:24px;padding:10px 20px;margin:0 5px;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer;background:'+bg;b.onclick=e=>{e.stopPropagation();close();done(v)};d.append(b)}
+ document.body.append(d)}
+function send(){
+ const L=window.__lapBest,u=window.PG&&PG.me&&PG.me();if(!L||!u)return;
+ const lk=look(),others=(L.o||[]).map(q=>({c:q.c,d:q.d.slice()})),data=L.d.slice(),rs=snapRace(),who=(u.email||'').split('@')[0];
+ offered=L;
+ enqueue(Object.assign({kind:'me',title:'🏁 '+who,sub:'Aylana · '+fm(L.lt),time:L.lt,label:fm(L.lt),d:data,others,look:lk},rs?{sub:'Poyga · '+'Klassik',d:[],others:[],race:rs}:{}))
+  .then(()=>flash('✅ Video orqada tayyorlanadi va botga yuboriladi')).catch(e=>{console.warn(e);flash('⚠️ Videoni tayyorlab bo‘lmadi')})}
 async function sendGroup(room,rows){
  const u=window.PG&&PG.me&&PG.me();if(!u)return;
  const lg=String((u.email||'').split('@')[0]).toLowerCase().slice(0,24);
@@ -5711,7 +5741,7 @@ async function groupVideo(room){
  else{const out=await film(data,{title,sub,time:L.lt,others:L.o});
   if(out)try{const f=await put(u,'g'+g.id,out);const{error}=await PG.sb.from('champ_media').insert({user_id:u.id,stage_id:g.stage_id,group_id:g.id,video_path:f.video,photo_path:f.photo});if(error)throw error;wake()}catch(e){console.warn('guruh video',e)}}
 }
-window.MAR={offer,wake,
+window.MAR={ask,send,close,offer,wake,
   /* tezkor aylana natijasi: matn faqat o'yinchining o'z botiga */
   async lap(sec,track,car){const u=window.PG&&PG.me();if(!u)return;
    try{const{error}=await PG.sb.from('race_posts').insert({user_id:u.id,online:false,track,rows:[{name:(u.email||'').split('@')[0],time:Math.round(sec*1000),car,tt:true}]});if(error)throw error;wake()}catch(e){console.warn('tezkor aylana xabari',e)}},
