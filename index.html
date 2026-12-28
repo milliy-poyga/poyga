@@ -774,7 +774,7 @@ async function kichik(b){
 async function yukla(k){
   let store=null,hit=null;const key='https://mp.cache/img/'+k;
   try{store=await caches.open('mp-img-v1');hit=await store.match(key)}catch(e){}
-  if(hit){qoy(k,await hit.blob());if(Date.now()-hit.headers.get('x-t')<864e5)return} /* bir kunda bir marta yangilaymiz */
+  if(hit){qoy(k,await hit.blob());if(Date.now()-hit.headers.get('x-t')<6048e5)return} /* haftada bir marta yangilaymiz */
   let names=RASM[k].flatMap(n=>['webp','jpg','png'].map(e=>n+'.'+e));
   let old=null;try{old=localStorage.getItem('mp_img_'+k)}catch(e){}
   if(names.includes(old))names=[old,...names.filter(n=>n!==old)];
@@ -806,6 +806,7 @@ tekshir();
 })();
 </script>
 <script type="text/plain" class="main">
+let started=false,SHOW=false,sAng=.75,pull=1,idle=9,drag=null;
 /* ===== Qizilqum trassasi (Navoiy): yo'l, relyef va qum grafikasi ===== */
 if(window.__NAV){window.QZ=(()=>{
 const C=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=(a,b,x)=>{const t=C((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -3919,7 +3920,7 @@ try{gfxUI()}catch(e){console.warn('gfxUI',e)}
 $('tc').onclick=()=>{camMode=(camMode+1)%3;if(camMode==2){try{carEyeBase(me.m)}catch(e){}}kokSync();toast(['Orqadan','Yuqoridan','Salon'][camMode],900)};
 addEventListener('keydown',e=>{if($('go').style.display!='none')return;if(e.code=='KeyC')$('tc').onclick();else if(e.code=='KeyP')togglePause();else if(e.code=='KeyM')$('tm').onclick();else if(e.code=='KeyG')$('ta').onclick()});
 $('ta').onclick=()=>{AUTO=!AUTO;toast(AUTO?'Yordamchi: gaz va tormoz avtomatik (siz faqat rul burasiz)':'Avto-gaz: o\'chirildi',1400)};
-let started=false,SHOW=false,sAng=.75,pull=1,idle=9,drag=null;
+/* started, SHOW va boshqalar birinchi qismda e'lon qilingan */
 let pickCar,pickCol,want=-1,rvSync=()=>{};
 (function(){
  const COLN=['Asl rang','Qizil','Oq','Sariq','Qora','Ko\'k','Kumush'],nm=$('cname'),dots=$('cdots'),sw=$('sw'),tabs=$('ctabs');
@@ -4394,7 +4395,7 @@ async function get(n){
   const want=(GZ?SIZE_GZ:SIZE)[n],ck='https://mp.cache/car/'+n+(GZ?'.gz':''),unpack=async parts=>{let x=new Response(new Blob(parts));if(GZ)x=new Response(x.body.pipeThrough(new DecompressionStream('gzip')));return new Uint8Array(await x.arrayBuffer())};
   let store=null;
   try{if(window.PG&&(await PG.sb.auth.getSession()).data.session){store=await caches.open('mp-car-v1');const hit=await store.match(ck);
-    if(hit){const bl=await hit.blob();if(bl.size===want&&Date.now()-hit.headers.get('x-t')<6048e5){const out=await unpack([bl]);got[n]=want;prog();window.__pct[n]=99;return out}}}}catch(e){}
+    if(hit){const bl=await hit.blob();if(bl.size===want&&Date.now()-hit.headers.get('x-t')<7776e6){const out=await unpack([bl]);got[n]=want;prog();window.__pct[n]=99;return out}}}}catch(e){}
  const r=await window.__sfetch(n+(GZ?'.bin.gz':'.bin'));
  if(!r.ok)throw new Error(n+' '+r.status);
  const rd=r.body.getReader(),parts=[];got[n]=0;
@@ -4919,7 +4920,9 @@ function gload(g){
   let last=null;
   for(const n of GFILES[g]){
    try{
-    const r=await window.__sfetch(n+'.bin.gz');if(!r.ok){last=Error(n+' '+r.status);continue}
+    const r=await(async()=>{let st=null;const k='https://mp.cache/av/'+n;
+     try{st=await caches.open('mp-av-v1');const h=await st.match(k);if(h&&Date.now()-h.headers.get('x-t')<2592e6)return h}catch(e){}
+     const x=await window.__sfetch(n+'.bin.gz');if(st&&x.ok)st.put(k,new Response(x.clone().body,{headers:{'x-t':String(Date.now())}})).catch(()=>{});return x})();if(!r.ok){last=Error(n+' '+r.status);continue}
     const raw=new Uint8Array(await r.arrayBuffer());let u8=raw;
     if(raw[0]===0x1f&&raw[1]===0x8b){
      if(typeof DecompressionStream==='undefined')throw Error('gzip qo\u2018llab-quvvatlanmaydi');
