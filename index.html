@@ -6169,10 +6169,11 @@ C.onclick=()=>open(last());
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>(()=>{const b=document.getElementById('rulb'),w=document.getElementById('rulw');if(matchMedia('(pointer:coarse)').matches){b.remove();return}
 let ch,pc,sb;const off=()=>{SIM.set(1,1,0);window.__RUL=null;const k=window.__g&&__g.keys;if(k){k.ArrowUp=0;k.ArrowDown=0;k[' ']=0}};
-b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'none';return}
+b.onclick=()=>{b.blur();if(navigator.userActivation&&navigator.userActivation.isActive&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});
+ if(ch){w.style.display=w.style.display=='none'?'block':'none';return}
  let code=null;try{code=sessionStorage.getItem('qbp_rul')}catch(e){}
  code=code||String(Math.floor(1000+Math.random()*9000));try{sessionStorage.setItem('qbp_rul',code)}catch(e){}
- const u=new URL('rul.html?v=15#'+code,location.href).href,q=qrcode(0,'M');q.addData(u);q.make();
+ const u=new URL('rul.html?v=16#'+code,location.href).href,q=qrcode(0,'M');q.addData(u);q.make();
  w.innerHTML=q.createImgTag(5,8)+'<div>Kod: <b style="font-size:24px">'+code+'</b></div><div id="ruls">Telefon kutilmoqda…</div>';w.style.display='block';
  const say=t=>document.getElementById('ruls').textContent=t;
  sb=supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');ch=sb.channel('rul:'+code);
@@ -6201,7 +6202,8 @@ b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'
  const avail=()=>{const r=menu();if(!r)return 0;return[12,13,14,15,8].reduce((m,k,i)=>m|(target(r,k)?1<<i:0),backBtn(items(r))?32:0)};
  /* telefondan to'liq ekran: brauzer ruxsat bermasa, kompyuterda bir marta bosish so'raladi */
  let fsb=null;const fsHide=()=>{fsb&&fsb.remove();fsb=null};
- const fs=()=>{if(document.fullscreenElement){document.exitFullscreen();return}if(fsb){fsHide();return}
+ const isFull=()=>!!document.fullscreenElement||(innerWidth>=screen.width-1&&innerHeight>=screen.height-1);
+ const fs=()=>{if(isFull()){fsHide();toast('Allaqachon to\'liq ekranda (chiqish: Esc)',1800);return}if(fsb){fsHide();return}
   const d=document.documentElement;d.requestFullscreen().catch(()=>{fsb=document.createElement('button');fsb.textContent="⛶ To'liq ekran uchun shu yerga bosing";
   fsb.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100000;padding:24px 34px;border-radius:16px;border:2px solid #fff;background:#e8501e;color:#fff;font:700 22px system-ui,sans-serif;cursor:pointer';
   fsb.onclick=e=>{e.stopPropagation();fsHide();d.requestFullscreen().catch(()=>{})};document.body.append(fsb);
@@ -6210,7 +6212,7 @@ b.onclick=()=>{b.blur();if(ch){w.style.display=w.style.display=='none'?'block':'
  /* telefondagi UZISH */
  const bye=()=>{gone=true;const p=pc;pc=null;dopen=false;last=0;off();fsHide();mark(null);p&&p.close();say('Uzildi. Klaviatura ishlaydi');w.style.display='block';setTimeout(()=>w.style.display='none',3000)};
  /* telefondagi GRAFIKA va KO'RINISH: 20-24 sifat, 25 soya/daraxt, 30 salon, 31-40 sozlash, 41 avto */
- const extra=()=>{try{return[GFXO.indexOf(window.__GFX),window.__LITE?0:1,document.fullscreenElement?1:fsb?2:0,camMode==2?carOff(me.m).map(v=>+v.toFixed(2)):null]}catch(e){return null}};
+ const extra=()=>{try{return[GFXO.indexOf(window.__GFX),window.__LITE?0:1,isFull()?1:fsb?2:0,camMode==2?carOff(me.m).map(v=>+v.toFixed(2)):null]}catch(e){return null}};
  const tune=k=>{try{
   if(k<25){const v=GFXO[k-20],p=GFXP[v];if(p&&p[1]>gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)){toast('Videokarta bu sifatni tortmaydi',2000);return}
    gfxSet(v);if(p){gfxStore('gfxTry','1');gfxOk=0}toast('Grafika: '+(p?p[0]:'Avto'),1500);return}
