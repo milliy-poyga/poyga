@@ -1770,12 +1770,10 @@ const GFXO=['auto','1080','1440','2160','4320'];
 let gfxT=0,gfxS=0,gfxN=0,gfxSkip=0,gfxOk=0;
 function gfxStore(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 function gfxSet(v){window.__GFX=v;gfxStore('gfxRes',v);gfxStore('gfxTry');gfxT=gfxS=gfxN=0;gfxSkip=performance.now()+2500;for(const s of document.querySelectorAll('.gfxsel'))s.value=v}
-/* videokarta tortolmasa bir pog'ona pastga tushadi */
-function gfxWatch(){const n=performance.now(),d=n-gfxT;gfxT=n;if(document.hidden||d<=0||d>15000){gfxS=gfxN=0;return}
-  if(!gfxOk){gfxOk=1;setTimeout(()=>gfxStore('gfxTry'),6000)}
-  if(n<gfxSkip)return;
-  gfxS+=d;gfxN++;if(gfxS<4000||gfxN<4)return;const av=gfxS/gfxN;gfxS=gfxN=0;
-  if(av>55){const v=GFXO[Math.max(0,GFXO.indexOf(window.__GFX)-1)];gfxSet(v);toast('Videokarta qiynaldi: grafika '+(GFXP[v]?GFXP[v][0]:'Avto')+' ga tushirildi',3500)}}
+/* tanlangan sifat past FPS uchun o'zgartirilmaydi: qaror o'yinchida */
+function gfxWatch(){if(!gfxOk){gfxOk=1;setTimeout(()=>gfxStore('gfxTry'),6000)}}
+/* sahifa oddiy yopilsa yoki yangilansa, bu "qulash" hisoblanmaydi */
+addEventListener('pagehide',()=>gfxStore('gfxTry'));
 function gfxSelect(){const s=document.createElement('select');s.className='gfxsel';
   const m=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
   for(const v of GFXO){const o=document.createElement('option'),p=GFXP[v];o.value=v;o.textContent='Grafika: '+(p?p[0]:'Avto');if(p&&p[1]>m){o.disabled=true;o.textContent+=' (videokarta tortmaydi)'}s.append(o)}
@@ -6173,7 +6171,7 @@ b.onclick=()=>{b.blur();if(navigator.userActivation&&navigator.userActivation.is
  if(ch){w.style.display=w.style.display=='none'?'block':'none';return}
  let code=null;try{code=sessionStorage.getItem('qbp_rul')}catch(e){}
  code=code||String(Math.floor(1000+Math.random()*9000));try{sessionStorage.setItem('qbp_rul',code)}catch(e){}
- const u=new URL('rul.html?v=16#'+code,location.href).href,q=qrcode(0,'M');q.addData(u);q.make();
+ const u=new URL('rul.html?v=17#'+code,location.href).href,q=qrcode(0,'M');q.addData(u);q.make();
  w.innerHTML=q.createImgTag(5,8)+'<div>Kod: <b style="font-size:24px">'+code+'</b></div><div id="ruls">Telefon kutilmoqda…</div>';w.style.display='block';
  const say=t=>document.getElementById('ruls').textContent=t;
  sb=supabase.createClient('https://szldiqalrrnaaxvakteh.supabase.co','sb_publishable_wrlLSVhQy27JHZ_DSI-3bw_nhfcRFt3');ch=sb.channel('rul:'+code);
@@ -6221,8 +6219,10 @@ b.onclick=()=>{b.blur();if(navigator.userActivation&&navigator.userActivation.is
   if(SHOW){toast('Salon ko\'rinishi poyga boshlanganda ko\'rinadi',2000)}
   if(k==30)return;
   if(k==41){click('kok_auto');return}
-  const i=(k-31)>>1,key=['y','z','x','f','p'][i],s=$i('ks_'+key);if(!s)return;
-  s.value=carOff(me.m)[[1,2,0,3,4][i]]+((k-31)%2?1:-1)*[.02,.03,.02,.02,.4][i];s.dispatchEvent(new Event('input'))
+  if(k<1000)return;
+  /* telefondagi surgich: 1000*(tartib+1) + 0..200 */
+  const i=Math.floor(k/1000)-1,key=['y','z','x','f','p'][i],s=$i('ks_'+key);if(!s)return;
+  s.value=+s.min+(k%1000)/200*(s.max-s.min);s.dispatchEvent(new Event('input'))
  }catch(e){console.warn('sozlash',e)}};
  const cmd=k=>{if(k>=20){tune(k);return}if(k==16){fs();return}if(k==17){bye();return}if(k==7){click('tp');return}if(k==9){click('tc');return}if(k==10){click('tm');return}if(k==11){click('ta');return}
   const r=menu();if(!r)return;
